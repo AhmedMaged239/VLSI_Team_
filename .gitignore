@@ -1,0 +1,18 @@
+# LibreLane run trees (gigabytes). Copy only runs/<tag>/final/ into final/.
+runs/
+# Icarus artifacts
+*.vvp
+*.vcd
+*.fst
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+# Local PDF extract (not part of the submission)
+_project_extracted.txt
