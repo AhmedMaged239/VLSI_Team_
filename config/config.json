@@ -1,0 +1,47 @@
+{
+    "DESIGN_NAME": "conv_accel",
+    "VERILOG_FILES": "dir::../rtl/*.v",
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 25,
+
+    "FP_SIZING": "absolute",
+    "DIE_AREA": [0, 0, 1800, 1500],
+    "PL_TARGET_DENSITY_PCT": 50,
+
+    "MACROS": {
+        "sky130_sram_1kbyte_1rw1r_32x256_8": {
+            "instances": {
+                "g_img[0].u_img": { "location": [60, 60],    "orientation": "N" },
+                "g_img[1].u_img": { "location": [600, 60],   "orientation": "N" },
+                "g_img[2].u_img": { "location": [1140, 60],  "orientation": "N" },
+                "g_img[3].u_img": { "location": [820, 1020], "orientation": "N" }
+            },
+            "gds":   ["pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_1kbyte_1rw1r_32x256_8.gds"],
+            "lef":   ["pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef"],
+            "vh":    ["pdk_dir::libs.ref/sky130_sram_macros/verilog/sky130_sram_1kbyte_1rw1r_32x256_8.v"],
+            "spice": ["pdk_dir::libs.ref/sky130_sram_macros/spice/sky130_sram_1kbyte_1rw1r_32x256_8.spice"],
+            "lib":   { "*": ["dir::lib/sky130_sram_1kbyte_1rw1r_32x256_8_TT_1p8V_25C.lib"] }
+        },
+        "sky130_sram_2kbyte_1rw1r_32x512_8": {
+            "instances": {
+                "u_aux": { "location": [60, 1020], "orientation": "N" }
+            },
+            "gds":   ["pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_2kbyte_1rw1r_32x512_8.gds"],
+            "lef":   ["pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef"],
+            "vh":    ["pdk_dir::libs.ref/sky130_sram_macros/verilog/sky130_sram_2kbyte_1rw1r_32x512_8.v"],
+            "spice": ["pdk_dir::libs.ref/sky130_sram_macros/spice/sky130_sram_2kbyte_1rw1r_32x512_8.spice"],
+            "lib":   { "*": ["dir::lib/sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib"] }
+        }
+    },
+    "PDN_MACRO_CONNECTIONS": [
+        "g_img.*u_img VPWR VGND vccd1 vssd1",
+        "u_aux VPWR VGND vccd1 vssd1"
+    ],
+
+    "STA_CORNERS": ["nom_tt_025C_1v80", "min_tt_025C_1v80", "max_tt_025C_1v80"],
+
+    "RUN_MAGIC_DRC": true,
+    "RUN_KLAYOUT_DRC": true,
+    "RUN_LVS": true,
+    "RUN_KLAYOUT_XOR": true
+}

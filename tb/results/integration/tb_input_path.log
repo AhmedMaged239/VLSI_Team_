@@ -1,0 +1,96 @@
+tb_input_path: seed 1
+job   1  N=16 K= 2  data=random  gaps= 0%  port0-reads= 0%  words=  65  accept->done=   68  stalls=   0  p0=   0  p1=  64  waits=   0  PASS
+job   2  N=64 K= 3  data=random  gaps= 0%  port0-reads= 0%  words=1027  accept->done= 1030  stalls=   0  p0=   0  p1=1024  waits=   0  PASS
+job   3  N=64 K=16  data=random  gaps= 0%  port0-reads= 0%  words=1088  accept->done= 1091  stalls=   0  p0=   0  p1=1024  waits=   0  PASS
+job   4  N=19 K= 3  data=ramp    gaps= 0%  port0-reads= 0%  words=  94  accept->done=  101  stalls=   4  p0=   0  p1=  95  waits=   0  PASS
+job   5  N=16 K= 3  data=random  gaps=30%  port0-reads=20%  words=  67  accept->done=   98  stalls=   1  p0=  27  p1=  64  waits=   3  PASS
+job   6  N=17 K= 4  data=random  gaps=30%  port0-reads=20%  words=  77  accept->done=  117  stalls=  11  p0=  32  p1=  85  waits=   5  PASS
+job   7  N=18 K= 5  data=random  gaps=30%  port0-reads=20%  words=  88  accept->done=  154  stalls=   7  p0=  22  p1=  90  waits=   3  PASS
+job   8  N=19 K= 6  data=random  gaps=30%  port0-reads=20%  words= 100  accept->done=  143  stalls=   4  p0=  22  p1=  95  waits=   3  PASS
+job   9  N=20 K= 7  data=random  gaps=30%  port0-reads=20%  words= 113  accept->done=  157  stalls=   1  p0=  22  p1= 100  waits=   3  PASS
+job  10  N=21 K= 8  data=random  gaps=30%  port0-reads=20%  words= 127  accept->done=  198  stalls=  15  p0=  33  p1= 126  waits=   2  PASS
+job  11  N=22 K= 9  data=random  gaps=30%  port0-reads=20%  words= 142  accept->done=  210  stalls=  11  p0=  42  p1= 132  waits=   4  PASS
+job  12  N=23 K=10  data=random  gaps=30%  port0-reads=20%  words= 158  accept->done=  233  stalls=  14  p0=  59  p1= 138  waits=   9  PASS
+job  13  N=24 K=11  data=random  gaps=30%  port0-reads=20%  words= 175  accept->done=  253  stalls=   1  p0=  33  p1= 144  waits=   1  PASS
+job  14  N=25 K=12  data=random  gaps=30%  port0-reads=20%  words= 193  accept->done=  290  stalls=  15  p0=  62  p1= 175  waits=   7  PASS
+job  15  N=26 K=13  data=random  gaps=30%  port0-reads=20%  words= 212  accept->done=  315  stalls=   9  p0=  62  p1= 182  waits=   4  PASS
+job  16  N=27 K=14  data=random  gaps=30%  port0-reads=20%  words= 232  accept->done=  342  stalls=   8  p0=  55  p1= 189  waits=   7  PASS
+job  17  N=28 K=15  data=random  gaps=30%  port0-reads=20%  words= 253  accept->done=  372  stalls=   3  p0=  69  p1= 196  waits=   6  PASS
+job  18  N=29 K=16  data=random  gaps=30%  port0-reads=20%  words= 275  accept->done=  405  stalls=  16  p0=  63  p1= 232  waits=   6  PASS
+job  19  N=30 K= 2  data=random  gaps=30%  port0-reads=20%  words= 226  accept->done=  357  stalls=  22  p0=  58  p1= 240  waits=  15  PASS
+job  20  N=31 K= 3  data=random  gaps=30%  port0-reads=20%  words= 244  accept->done=  375  stalls=  10  p0=  73  p1= 248  waits=   8  PASS
+job  21  N=32 K= 4  data=random  gaps=30%  port0-reads=20%  words= 260  accept->done=  379  stalls=   6  p0=  70  p1= 256  waits=   6  PASS
+job  22  N=33 K= 5  data=random  gaps=30%  port0-reads=20%  words= 280  accept->done=  438  stalls=  29  p0=  87  p1= 297  waits=  14  PASS
+job  23  N=34 K= 6  data=random  gaps=30%  port0-reads=20%  words= 298  accept->done=  462  stalls=  17  p0=  78  p1= 306  waits=  11  PASS
+job  24  N=35 K= 7  data=random  gaps=30%  port0-reads=20%  words= 320  accept->done=  462  stalls=  10  p0=  71  p1= 315  waits=  10  PASS
+job  25  N=36 K= 8  data=random  gaps=30%  port0-reads=20%  words= 340  accept->done=  491  stalls=   4  p0=  90  p1= 324  waits=   7  PASS
+job  26  N=37 K= 9  data=random  gaps=30%  port0-reads=20%  words= 364  accept->done=  546  stalls=  29  p0= 112  p1= 370  waits=  17  PASS
+job  27  N=38 K=10  data=random  gaps=30%  port0-reads=20%  words= 386  accept->done=  591  stalls=  23  p0= 121  p1= 380  waits=  13  PASS
+job  28  N=39 K=11  data=random  gaps=30%  port0-reads=20%  words= 412  accept->done=  618  stalls=  16  p0= 108  p1= 390  waits=  15  PASS
+job  29  N=40 K=12  data=random  gaps=30%  port0-reads=20%  words= 436  accept->done=  638  stalls=   5  p0= 128  p1= 400  waits=  14  PASS
+job  30  N=41 K=13  data=random  gaps=30%  port0-reads=20%  words= 464  accept->done=  694  stalls=  37  p0= 145  p1= 451  waits=  19  PASS
+job  31  N=42 K=14  data=random  gaps=30%  port0-reads=20%  words= 490  accept->done=  717  stalls=  33  p0= 128  p1= 462  waits=  18  PASS
+job  32  N=43 K=15  data=random  gaps=30%  port0-reads=20%  words= 520  accept->done=  747  stalls=  24  p0= 148  p1= 473  waits=  21  PASS
+job  33  N=44 K=16  data=random  gaps=30%  port0-reads=20%  words= 548  accept->done=  802  stalls=  16  p0= 162  p1= 484  waits=  25  PASS
+job  34  N=45 K= 2  data=random  gaps=30%  port0-reads=20%  words= 508  accept->done=  799  stalls=  40  p0= 160  p1= 540  waits=  26  PASS
+job  35  N=46 K= 3  data=random  gaps=30%  port0-reads=20%  words= 532  accept->done=  774  stalls=  29  p0= 146  p1= 552  waits=  17  PASS
+job  36  N=47 K= 4  data=random  gaps=30%  port0-reads=20%  words= 557  accept->done=  806  stalls=  25  p0= 160  p1= 564  waits=  26  PASS
+job  37  N=48 K= 5  data=random  gaps=30%  port0-reads=20%  words= 583  accept->done=  844  stalls=  19  p0= 176  p1= 576  waits=  27  PASS
+job  38  N=49 K= 6  data=random  gaps=30%  port0-reads=20%  words= 610  accept->done=  932  stalls=  42  p0= 172  p1= 637  waits=  23  PASS
+job  39  N=50 K= 7  data=random  gaps=30%  port0-reads=20%  words= 638  accept->done=  925  stalls=  37  p0= 194  p1= 650  waits=  28  PASS
+job  40  N=51 K= 8  data=random  gaps=30%  port0-reads=20%  words= 667  accept->done=  968  stalls=  31  p0= 207  p1= 663  waits=  38  PASS
+job  41  N=52 K= 9  data=random  gaps=30%  port0-reads=20%  words= 697  accept->done= 1019  stalls=  16  p0= 179  p1= 676  waits=  26  PASS
+job  42  N=53 K=10  data=random  gaps=30%  port0-reads=20%  words= 728  accept->done= 1103  stalls=  38  p0= 220  p1= 742  waits=  21  PASS
+job  43  N=54 K=11  data=random  gaps=30%  port0-reads=20%  words= 760  accept->done= 1159  stalls=  44  p0= 246  p1= 756  waits=  33  PASS
+job  44  N=55 K=12  data=random  gaps=30%  port0-reads=20%  words= 793  accept->done= 1189  stalls=  35  p0= 251  p1= 770  waits=  33  PASS
+job  45  N=56 K=13  data=random  gaps=30%  port0-reads=20%  words= 827  accept->done= 1217  stalls=  25  p0= 259  p1= 784  waits=  34  PASS
+job  46  N=57 K=14  data=random  gaps=30%  port0-reads=20%  words= 862  accept->done= 1310  stalls=  66  p0= 269  p1= 855  waits=  46  PASS
+job  47  N=58 K=15  data=random  gaps=30%  port0-reads=20%  words= 898  accept->done= 1340  stalls=  49  p0= 288  p1= 870  waits=  49  PASS
+job  48  N=59 K=16  data=random  gaps=30%  port0-reads=20%  words= 935  accept->done= 1367  stalls=  31  p0= 262  p1= 885  waits=  27  PASS
+job  49  N=60 K= 2  data=random  gaps=30%  port0-reads=20%  words= 901  accept->done= 1343  stalls=  33  p0= 269  p1= 900  waits=  54  PASS
+job  50  N=61 K= 3  data=random  gaps=30%  port0-reads=20%  words= 934  accept->done= 1377  stalls=  61  p0= 283  p1= 976  waits=  44  PASS
+job  51  N=62 K= 4  data=random  gaps=30%  port0-reads=20%  words= 965  accept->done= 1437  stalls=  49  p0= 298  p1= 992  waits=  45  PASS
+job  52  N=63 K= 5  data=random  gaps=30%  port0-reads=20%  words=1000  accept->done= 1466  stalls=  41  p0= 270  p1=1008  waits=  37  PASS
+job  53  N=64 K= 6  data=random  gaps=30%  port0-reads=20%  words=1033  accept->done= 1512  stalls=  36  p0= 306  p1=1024  waits=  47  PASS
+job  54  N=17 K= 2  data=random  gaps=50%  port0-reads=40%  words=  74  accept->done=  149  stalls=  12  p0=  56  p1=  85  waits=   9  PASS
+job  55  N=63 K= 2  data=random  gaps=50%  port0-reads=40%  words= 994  accept->done= 2088  stalls=  66  p0= 832  p1=1008  waits=  98  PASS
+job  56  N=17 K= 3  data=random  gaps=50%  port0-reads=40%  words=  76  accept->done=  155  stalls=   9  p0=  58  p1=  85  waits=   3  PASS
+job  57  N=63 K= 3  data=random  gaps=50%  port0-reads=40%  words= 996  accept->done= 2125  stalls=  66  p0= 833  p1=1008  waits= 103  PASS
+job  58  N=17 K= 4  data=random  gaps=50%  port0-reads=40%  words=  77  accept->done=  165  stalls=  10  p0=  66  p1=  85  waits=   8  PASS
+job  59  N=63 K= 4  data=random  gaps=50%  port0-reads=40%  words= 997  accept->done= 2020  stalls=  61  p0= 791  p1=1008  waits=  94  PASS
+job  60  N=17 K= 5  data=random  gaps=50%  port0-reads=40%  words=  80  accept->done=  193  stalls=   6  p0=  73  p1=  85  waits=   6  PASS
+job  61  N=63 K= 5  data=random  gaps=50%  port0-reads=40%  words=1000  accept->done= 2114  stalls=  54  p0= 853  p1=1008  waits=  85  PASS
+job  62  N=17 K= 6  data=random  gaps=50%  port0-reads=40%  words=  82  accept->done=  185  stalls=  11  p0=  67  p1=  85  waits=   3  PASS
+job  63  N=63 K= 6  data=random  gaps=50%  port0-reads=40%  words=1002  accept->done= 2037  stalls=  51  p0= 803  p1=1008  waits=  99  PASS
+job  64  N=17 K= 7  data=random  gaps=50%  port0-reads=40%  words=  86  accept->done=  177  stalls=  11  p0=  62  p1=  85  waits=   5  PASS
+job  65  N=63 K= 7  data=random  gaps=50%  port0-reads=40%  words=1006  accept->done= 2013  stalls=  74  p0= 851  p1=1008  waits= 122  PASS
+job  66  N=17 K= 8  data=random  gaps=50%  port0-reads=40%  words=  89  accept->done=  203  stalls=  12  p0=  78  p1=  85  waits=   9  PASS
+job  67  N=63 K= 8  data=random  gaps=50%  port0-reads=40%  words=1009  accept->done= 2117  stalls=  55  p0= 845  p1=1008  waits=  88  PASS
+job  68  N=17 K= 9  data=random  gaps=50%  port0-reads=40%  words=  94  accept->done=  207  stalls=   8  p0=  86  p1=  85  waits=   3  PASS
+job  69  N=63 K= 9  data=random  gaps=50%  port0-reads=40%  words=1014  accept->done= 2058  stalls=  59  p0= 810  p1=1008  waits=  99  PASS
+job  70  N=17 K=10  data=random  gaps=50%  port0-reads=40%  words=  98  accept->done=  220  stalls=   9  p0=  80  p1=  85  waits=   4  PASS
+job  71  N=63 K=10  data=random  gaps=50%  port0-reads=40%  words=1018  accept->done= 2150  stalls=  57  p0= 885  p1=1008  waits=  96  PASS
+job  72  N=17 K=11  data=random  gaps=50%  port0-reads=40%  words= 104  accept->done=  221  stalls=  13  p0=  88  p1=  85  waits=   9  PASS
+job  73  N=63 K=11  data=random  gaps=50%  port0-reads=40%  words=1024  accept->done= 2044  stalls=  56  p0= 819  p1=1008  waits=  92  PASS
+job  74  N=17 K=12  data=random  gaps=50%  port0-reads=40%  words= 109  accept->done=  249  stalls=  10  p0=  99  p1=  85  waits=   6  PASS
+job  75  N=63 K=12  data=random  gaps=50%  port0-reads=40%  words=1029  accept->done= 2129  stalls=  60  p0= 817  p1=1008  waits=  97  PASS
+job  76  N=17 K=13  data=random  gaps=50%  port0-reads=40%  words= 116  accept->done=  277  stalls=   9  p0= 111  p1=  85  waits=   7  PASS
+job  77  N=63 K=13  data=random  gaps=50%  port0-reads=40%  words=1036  accept->done= 2130  stalls=  69  p0= 844  p1=1008  waits= 105  PASS
+job  78  N=17 K=14  data=random  gaps=50%  port0-reads=40%  words= 122  accept->done=  244  stalls=   7  p0= 100  p1=  85  waits=   7  PASS
+job  79  N=63 K=14  data=random  gaps=50%  port0-reads=40%  words=1042  accept->done= 2159  stalls=  61  p0= 839  p1=1008  waits=  81  PASS
+job  80  N=17 K=15  data=random  gaps=50%  port0-reads=40%  words= 130  accept->done=  287  stalls=   6  p0= 107  p1=  85  waits=   2  PASS
+job  81  N=63 K=15  data=random  gaps=50%  port0-reads=40%  words=1050  accept->done= 2127  stalls=  53  p0= 884  p1=1008  waits=  90  PASS
+job  82  N=17 K=16  data=random  gaps=50%  port0-reads=40%  words= 137  accept->done=  262  stalls=  10  p0= 109  p1=  85  waits=   7  PASS
+job  83  N=63 K=16  data=random  gaps=50%  port0-reads=40%  words=1057  accept->done= 2136  stalls=  64  p0= 872  p1=1008  waits= 106  PASS
+job  84  N=37 K= 5  data=all255  gaps=20%  port0-reads=20%  words= 350  accept->done=  457  stalls=  28  p0=  85  p1= 370  waits=   9  PASS
+job  85  N=37 K= 5  data=all0    gaps=20%  port0-reads=20%  words= 350  accept->done=  463  stalls=  29  p0=  87  p1= 370  waits=   9  PASS
+job  86  N=64 K=16  data=all255  gaps= 0%  port0-reads= 0%  words=1088  accept->done= 1091  stalls=   0  p0=   0  p1=1024  waits=   0  PASS
+job  87  N=64 K=16  data=all0    gaps=10%  port0-reads=10%  words=1088  accept->done= 1216  stalls=  17  p0= 120  p1=1024  waits=  18  PASS
+job  88  N=19 K= 4  data=random  gaps= 0%  port0-reads=90%  words=  95  accept->done=  123  stalls=  25  p0= 105  p1=  95  waits=  21  PASS
+job  89  N=23 K= 7  data=random  gaps= 0%  port0-reads=90%  words= 146  accept->done=  186  stalls=  37  p0= 167  p1= 138  waits=  32  PASS
+job  90  N=18 K=16  data=random  gaps= 0%  port0-reads=90%  words= 145  accept->done=  176  stalls=  27  p0= 163  p1=  90  waits=  19  PASS
+job  91  N=64 K= 2  data=random  gaps= 0%  port0-reads=90%  words=1025  accept->done= 1261  stalls= 233  p0=1136  p1=1024  waits= 233  PASS
+-----------------------------------------------------------------------------------------
+jobs: 91   failed: 0   errors: 0   port-0 reads: 22478   port-1 reads: 45501   AUX reads: 2213   input stalls: 2593   writes waiting for port 0: 2841
+RESULT: PASS
+tb/integration/tb_input_path.v:406: $finish called at 777220000 (1ps)

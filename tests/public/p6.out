@@ -1,0 +1,4 @@
+error cycle 1035: done before the last output word of its job was transferred, or longer than one cycle
+error cycle 2127: done before the last output word of its job was transferred, or longer than one cycle
+job 0 cycles 1030 words 0
+job 1 cycles 1091 words 0
