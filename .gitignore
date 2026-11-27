@@ -16,3 +16,6 @@ Thumbs.db
 .idea/
 # Local PDF extract (not part of the submission)
 _project_extracted.txt
+
+/kit
+/osrtl
