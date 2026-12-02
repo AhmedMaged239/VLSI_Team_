@@ -1,3 +1,9 @@
 rtl/controller_temp.v
 rtl/input_side.v
+rtl/ca_pe.v
+rtl/ca_array.v
+rtl/ca_loader.v
+rtl/ca_quant.v
+rtl/ca_output_stage.v
+rtl/ca_output_side.v
 rtl/conv_accel.v

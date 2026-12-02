@@ -5,7 +5,8 @@
 #
 # Logs are in tb/results/<category>/.  The exit code is 0 only when every testbench passes.
 status=0
-for t in run_tb_input_side run_tb_input_path; do
+for t in run_tb_input_side run_tb_input_path run_tb_quant run_tb_output_stage run_tb_output_side \
+         run_tb_output_path run_tb_loader_array run_tb_array_output; do
     if sh "scripts/sim/$t.sh" "$@" > /dev/null 2>&1; then
         echo "PASS  $t"
     else
