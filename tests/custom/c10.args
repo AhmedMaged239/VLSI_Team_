@@ -1,0 +1,4 @@
+# c10: random data, M=1 s=31: everything shifts down to 0
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 110  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (31,15,1,31)
+

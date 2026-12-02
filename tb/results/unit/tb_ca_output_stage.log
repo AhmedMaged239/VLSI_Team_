@@ -1,0 +1,82 @@
+[PASS] CASE: os_N16_K16_M3_s17_g0_st0_b0_random
+[PASS] CASE: os_N16_K15_M77_s21_g3_st0_b0_random
+[PASS] CASE: os_N16_K14_M255_s23_g17_st0_b0_random
+[PASS] CASE: os_N16_K13_M1_s15_g0_st0_b0_random
+[PASS] CASE: os_N16_K12_M3_s16_g0_st0_b0_random
+[PASS] CASE: os_N16_K11_M77_s20_g3_st0_b0_random
+[PASS] CASE: os_N16_K10_M255_s22_g17_st0_b0_random
+[PASS] CASE: os_N16_K9_M1_s14_g0_st0_b0_random
+[PASS] CASE: os_N16_K8_M3_s15_g0_st0_b0_random
+[PASS] CASE: os_N16_K7_M77_s19_g3_st0_b0_random
+[PASS] CASE: os_N16_K6_M255_s20_g17_st0_b0_random
+[PASS] CASE: os_N16_K5_M1_s12_g0_st0_b0_random
+[PASS] CASE: os_N16_K4_M3_s13_g0_st0_b0_random
+[PASS] CASE: os_N16_K3_M77_s17_g3_st0_b0_random
+[PASS] CASE: os_N16_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N17_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N18_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N19_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N20_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N21_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N22_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N23_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N24_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N25_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N26_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N27_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N28_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N29_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N30_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N31_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N32_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N33_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N34_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N35_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N36_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N37_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N38_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N39_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N40_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N41_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N42_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N43_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N44_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N45_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N46_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N47_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N48_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N49_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N50_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N51_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N52_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N53_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N54_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N55_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N56_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N57_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N58_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N59_K2_M77_s16_g3_st0_b0_random
+[PASS] CASE: os_N60_K2_M255_s17_g17_st0_b0_random
+[PASS] CASE: os_N61_K2_M1_s9_g0_st0_b0_random
+[PASS] CASE: os_N62_K2_M3_s11_g0_st0_b0_random
+[PASS] CASE: os_N63_K2_M77_s16_g0_st0_b0_random
+[PASS] CASE: os_N64_K2_M255_s17_g0_st0_b0_random
+[PASS] CASE: os_N64_K3_M1_s10_g0_st0_b0_random
+[PASS] CASE: os_N64_K16_M1_s15_g0_st0_b0_random
+[PASS] CASE: os_N64_K2_M1_s8_g0_st0_b0_random
+[PASS] CASE: os_N64_K16_M1_s16_g0_st0_b0_max
+[PASS] CASE: os_N64_K16_M255_s31_g0_st0_b0_max
+[PASS] CASE: os_N19_K3_M1_s0_g0_st0_b0_ones
+[PASS] CASE: os_N16_K2_M255_s0_g0_st0_b0_small
+[PASS] CASE: os_N21_K6_M1_s6_g0_st0_b0_ramp
+[PASS] CASE: os_N40_K9_M200_s18_g350_st0_b0_random
+tb_ca_output_stage: corner tests
+[PASS] C1: No=63 M=255 s=31 extremes: 8 bands A/B, mask 0111 on the last column, no gaps
+[PASS] C2: No=57: one-column last tile, one-row last band: no write for words fully outside
+[PASS] C3: async reset mid job: aux_we / band_done_set 0 at once; the job after accept is exact
+[PASS] C4: accept after a half-finished job clears the tile walk: next job at the right addresses
+[PASS] C6: M=1 s=0, sums 250..265 (clamp edge), No=16 (one band, half A)
+[PASS] C5: no X/Z on aux_we / band_done_set, nor on address/mask/data of any write
+-----------------------------------------------------------------
+TOTAL: 78 passed, 0 failed
+RESULT: PASS

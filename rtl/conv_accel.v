@@ -6,30 +6,31 @@
 // Port meanings: see the Specification in the project handout.
 //
 // -----------------------------------------------------------------------------------------------------
-// INTEGRATION STAGE 1: input side + SRAM macros only
+// FULL INTEGRATION: controller + input side + loader + 8x8 array + output stage + output side + SRAMs
 //
-//   in_data --> ca_input_side --> image banks IMG0..3, port 0 (writes)     kernel --> AUX, port 0 (writes)
-//                                 image banks IMG0..3, port 1 (loader reads)        AUX, port 1 (weight reads)
-//
-//   Job control comes from controller_temp (rtl/controller_temp.v): a TEMPORARY controller, for
-//   testing only, that ends a job when the input is stored.  No loader, array or output path yet: every
-//   signal those blocks will drive is a named wire tied to 0 below ("blocks not built yet"); the
-//   integration testbench drives them with force:
-//     * loader     -> image banks: loader_port0_read_*, loader_port1_read_*
-//     * weights / output side    : aux_port1_read_*
-//     * output stage -> AUX      : output_stage_write_*
-//   out_data and out_valid are 0 until the output path exists.
+//   in_data --> ca_input_side --> IMG0..3 port 0 (writes)          kernel --> AUX port 0 (writes)
+//                                      |                                          |
+//   ca_controller --window steps--> ca_loader <-- IMG0..3 port 1 (+ port 0 2nd read), AUX port 1 (weights)
+//                                      |
+//                                  ca_array (64 x ca_pe) --rows of 8 sums--> ca_output_stage (4 x ca_quant)
+//                                                                                 |  AUX port 0 (bands)
+//                                                                            ca_output_side <-- AUX port 1
+//                                                                                 |
+//                                                                     out_data / out_valid / out_ready
 //
 // SRAM (6 KB of the 8 KB limit; instance names must match config/config.json):
 //   g_img[0..3].u_img : sky130_sram_1kbyte_1rw1r_32x256_8   image row y in bank (y+(y>>2))&3,
 //                                                            word (y>>2)*16 + (x>>2), byte x&3
-//   u_aux             : sky130_sram_2kbyte_1rw1r_32x512_8   kernel words 0..63 (output bands later)
+//   u_aux             : sky130_sram_2kbyte_1rw1r_32x512_8   kernel words 0..63, output band halves
+//                                                            A (64..191) and B (192..319)
 // Port use:
 //   image bank port 0 : input-side writes, or the loader's second read of that bank (the loader has
 //                       priority: its read enable is the input side's p0_busy, so the input side waits)
 //   image bank port 1 : loader reads
-//   AUX port 0        : kernel writes (kernel phase), output-stage writes later (never at the same time)
-//   AUX port 1        : weight reads and output-side reads (later)
+//   AUX port 0        : kernel writes (kernel phase) or output-stage writes (never at the same time:
+//                       no tile starts before kernel_stored, so no output word exists before that)
+//   AUX port 1        : weight reads (priority: the array cannot pause) or output-side reads (the
+//                       output side gets p1_busy = weight read enable and waits)
 // Macro power pins (vccd1 / vssd1) are connected by the flow (PDN_MACRO_CONNECTIONS in config.json).
 // -----------------------------------------------------------------------------------------------------
 
@@ -54,45 +55,72 @@ module conv_accel (
   output        out_valid,
   input         out_ready
 );
-  // ================================================================ job control (TEMPORARY, for testing)
-  wire         job_accept;              // one-cycle pulse: a job is accepted (clears the input side)
-  wire         job_running;             // a job is in progress: input words may be taken
-  wire [6:0]   latched_image_size_N;    // N, latched on the accept edge
-  wire [6:0]   kernel_word_count;       // ceil(K*K/4), latched on the accept edge
-  wire [6:0]   image_rows_stored;       // from the input side: image rows completely written
-  wire         kernel_stored;           // from the input side: every kernel word written
+  // ================================================================ job settings / status wires
+  wire         job_accept;              // one-cycle pulse: a job is accepted
+  wire         job_running;             // a job is in progress
+  wire [6:0]   latched_image_size_N;    // N
+  wire [4:0]   kernel_size;             // K
+  wire [7:0]   scale_factor;            // M
+  wire [4:0]   shift_amount;            // s
+  wire [6:0]   output_size;             // N - K + 1
+  wire [6:0]   kernel_word_count;       // ceil(K*K/4)
+  wire [11:0]  output_byte_count;       // output_size^2 (not used by the blocks; kept for debug)
+  wire [9:0]   output_word_count;       // ceil(output_size^2/4)
+  wire [6:0]   image_rows_stored;       // input side: complete image rows in SRAM
+  wire         kernel_stored;           // input side: every kernel word in AUX
+  wire [1:0]   band_written;            // output stage: band finished in half A/B (pulse)
+  wire [1:0]   band_released;           // output side: half A/B read out (pulse)
+  wire [1:0]   band_ready;              // controller: half A/B holds a band to send
+  wire         all_words_sent;          // output side: last output word transferred
 
-  controller_temp u_ctrl (
+  // window step (controller -> loader)
+  wire         step_valid, step_uses_weight, step_first, step_last;
+  wire [6:0]   step_image_row, step_image_col;
+  wire [7:0]   step_weight_index;
+
+  // ================================================================ controller
+  ca_controller u_controller (
     .clk(clk), .rst_n(rst_n),
     .cfg_image_size(cfg_image_size), .cfg_kernel_size(cfg_kernel_size),
+    .cfg_scale(cfg_scale), .cfg_shift(cfg_shift),
     .start(start), .ready(ready), .done(done),
     .job_accept(job_accept), .job_running(job_running),
-    .latched_image_size_N(latched_image_size_N), .kernel_word_count(kernel_word_count),
-    .image_rows_stored(image_rows_stored), .kernel_stored(kernel_stored)
+    .latched_image_size_N(latched_image_size_N), .kernel_size(kernel_size),
+    .scale_factor(scale_factor), .shift_amount(shift_amount),
+    .output_size(output_size), .kernel_word_count(kernel_word_count),
+    .output_byte_count(output_byte_count), .output_word_count(output_word_count),
+    .kernel_stored(kernel_stored), .image_rows_stored(image_rows_stored),
+    .band_written(band_written), .band_released(band_released), .band_ready(band_ready),
+    .all_words_sent(all_words_sent),
+    .step_valid(step_valid), .step_image_row(step_image_row), .step_image_col(step_image_col),
+    .step_uses_weight(step_uses_weight), .step_weight_index(step_weight_index),
+    .step_first(step_first), .step_last(step_last)
   );
 
-  // ================================================================ blocks not built yet: tied off
+  // ================================================================ SRAM-side wires
   // loader -> image banks
-  wire [3:0]   loader_port0_read_enable  = 4'd0;    // second read of bank b on port 0 (= p0_busy)
-  wire [31:0]  loader_port0_read_address = 32'd0;   // 4 x 8 bits, bank b at [8b +: 8]
-  wire [3:0]   loader_port1_read_enable  = 4'd0;    // read of bank b on port 1
-  wire [31:0]  loader_port1_read_address = 32'd0;
-  // weight fetcher / output side -> AUX port 1
-  wire         aux_port1_read_enable  = 1'b0;
-  wire [8:0]   aux_port1_read_address = 9'd0;
+  wire [3:0]   loader_port0_read_enable;    // second read of bank b on port 0 (= p0_busy)
+  wire [31:0]  loader_port0_read_address;   // 4 x 8 bits, bank b at [8b +: 8]
+  wire [3:0]   loader_port1_read_enable;    // read of bank b on port 1
+  wire [31:0]  loader_port1_read_address;
+  // weight fetcher (loader) and output side -> AUX port 1
+  wire         weight_read_enable;
+  wire [5:0]   weight_read_address;
+  wire         output_side_read_enable;
+  wire [8:0]   output_side_read_address;
+  wire         aux_port1_read_enable  = weight_read_enable | output_side_read_enable;
+  wire [8:0]   aux_port1_read_address = weight_read_enable ? {3'd0, weight_read_address}
+                                                           : output_side_read_address;
   // output stage -> AUX port 0
-  wire         output_stage_write_enable  = 1'b0;
-  wire [8:0]   output_stage_write_address = 9'd0;
-  wire [31:0]  output_stage_write_data    = 32'd0;
-  wire [3:0]   output_stage_write_mask    = 4'd0;
-  // SRAM read data, for the loader / output side when they are built
+  wire         output_stage_write_enable;
+  wire [8:0]   output_stage_write_address;
+  wire [31:0]  output_stage_write_data;
+  wire [3:0]   output_stage_write_mask;
+  // SRAM read data
   wire [127:0] image_bank_port0_read_data;   // 4 x 32 bits, bank b at [32b +: 32]
   wire [127:0] image_bank_port1_read_data;
-  wire [31:0]  aux_port0_read_data;
+  wire [31:0]  aux_port0_read_data;          // never used (port 0 only writes)
   wire [31:0]  aux_port1_read_data;
-  // top-level outputs of the blocks not built yet
-  assign out_data  = 32'd0;
-  assign out_valid = 1'b0;
 
   // ================================================================ input side
   wire [3:0]   input_side_image_write_enable;    // bank b written this cycle
@@ -114,6 +142,60 @@ module conv_accel (
     .aux_we(input_side_kernel_write_enable), .aux_waddr(input_side_kernel_write_address),
     .aux_wdata(input_side_kernel_write_data),
     .rows_done(image_rows_stored), .kernel_done(kernel_stored)
+  );
+
+  // ================================================================ loader (array feeder)
+  wire [7:0]   weight_to_array;
+  wire         weight_valid, weight_first, weight_last;
+  wire [63:0]  pixels_to_array;
+
+  ca_loader u_loader (
+    .clk(clk), .rst_n(rst_n),
+    .step_valid(step_valid), .step_image_row(step_image_row), .step_image_col(step_image_col),
+    .step_uses_weight(step_uses_weight), .step_weight_index(step_weight_index),
+    .step_first(step_first), .step_last(step_last),
+    .latched_image_size_N(latched_image_size_N),
+    .loader_port1_read_enable(loader_port1_read_enable), .loader_port1_read_address(loader_port1_read_address),
+    .loader_port0_read_enable(loader_port0_read_enable), .loader_port0_read_address(loader_port0_read_address),
+    .image_bank_port1_read_data(image_bank_port1_read_data),
+    .image_bank_port0_read_data(image_bank_port0_read_data),
+    .weight_read_enable(weight_read_enable), .weight_read_address(weight_read_address),
+    .aux_port1_read_data(aux_port1_read_data),
+    .weight_to_array(weight_to_array), .weight_valid(weight_valid),
+    .weight_first(weight_first), .weight_last(weight_last),
+    .pixels_to_array(pixels_to_array)
+  );
+
+  // ================================================================ 8 x 8 systolic array
+  wire [191:0] result_row;
+  wire         result_row_valid;
+
+  ca_array u_array (
+    .clk(clk), .rst_n(rst_n),
+    .weight_to_array(weight_to_array), .weight_valid(weight_valid),
+    .weight_first(weight_first), .weight_last(weight_last),
+    .pixels_to_array(pixels_to_array),
+    .result_row(result_row), .result_row_valid(result_row_valid)
+  );
+
+  // ================================================================ output stage (rescale + pack)
+  ca_output_stage u_out_stage (
+    .clk(clk), .rst_n(rst_n), .accept(job_accept),
+    .no(output_size), .m(scale_factor), .s(shift_amount),
+    .top_res(result_row), .top_rv(result_row_valid),
+    .aux_we(output_stage_write_enable), .aux_waddr(output_stage_write_address),
+    .aux_wdata(output_stage_write_data), .aux_wmask(output_stage_write_mask),
+    .band_done_set(band_written)
+  );
+
+  // ================================================================ output side (stream out)
+  ca_output_side u_out_side (
+    .clk(clk), .rst_n(rst_n), .accept(job_accept), .run(job_running),
+    .no(output_size), .owords(output_word_count), .band_ready(band_ready),
+    .rd_en(output_side_read_enable), .rd_addr(output_side_read_address),
+    .rd_data(aux_port1_read_data), .p1_busy(weight_read_enable),
+    .out_data(out_data), .out_valid(out_valid), .out_ready(out_ready),
+    .band_free(band_released), .all_sent(all_words_sent)
   );
 
   // ================================================================ image banks IMG0..3
@@ -140,9 +222,9 @@ module conv_accel (
     end
   endgenerate
 
-  // ================================================================ AUX (kernel; output bands later)
+  // ================================================================ AUX (kernel + output band halves)
   sky130_sram_2kbyte_1rw1r_32x512_8 u_aux (
-    // port 0: kernel writes (kernel phase) or output-stage writes (later); only ever writes
+    // port 0: kernel writes (kernel phase) or output-stage writes; only ever writes
     .clk0  (clk),
     .csb0  (~(input_side_kernel_write_enable | output_stage_write_enable)),
     .web0  (1'b0),
@@ -151,7 +233,7 @@ module conv_accel (
                                            : output_stage_write_address),
     .din0  (input_side_kernel_write_enable ? input_side_kernel_write_data : output_stage_write_data),
     .dout0 (aux_port0_read_data),
-    // port 1: weight reads / output-side reads (later)
+    // port 1: weight reads (priority) / output-side reads
     .clk1  (clk),
     .csb1  (~aux_port1_read_enable),
     .addr1 (aux_port1_read_address),

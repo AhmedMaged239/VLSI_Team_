@@ -1,0 +1,4 @@
+# c11: data in {128,200,255}, K=16: acc >= 2^23 (bit 23 set) must stay unsigned
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 111  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (22,16,1,16)
+

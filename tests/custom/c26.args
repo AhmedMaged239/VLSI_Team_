@@ -1,0 +1,4 @@
+# c26: same N,K and data, only (M,s) changes: stale config registers
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 126  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (23,6,1,0) (23,6,255,16) (23,6,128,12) (23,6,1,31)
+

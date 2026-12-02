@@ -1,0 +1,4 @@
+# c17: checkerboard 0/255 pixels and weights
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 117  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (37,12,229,22)
+

@@ -1,0 +1,4 @@
+# c09: exact .5 rounding: 0.5->1, 127.5->128, 254.5->255, 255.5->255 (clamp), just below .5 -> 0
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 109  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,2,1,1) (18,2,1,1) (20,2,1,1) (21,3,1,9)
+

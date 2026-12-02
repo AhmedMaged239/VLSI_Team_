@@ -1,0 +1,4 @@
+# c08: high data, M=255 s=0: no rounding constant, clamp to 255
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 108  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (25,11,255,0)
+

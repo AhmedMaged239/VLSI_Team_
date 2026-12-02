@@ -1,0 +1,4 @@
+# c27: size oscillation max -> min -> max -> min
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 127  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,16,133,22) (16,2,232,17) (63,15,151,22) (16,16,132,22)
+

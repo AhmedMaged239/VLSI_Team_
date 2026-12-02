@@ -1,0 +1,11 @@
+tb_ca_quant: corner tests
+[PASS] C1: acc=16,646,400 M=255 s=31 -> 2 (33-bit round sum)  (1 sums)
+[PASS] C2: s=0 (no rounding term): values 254/255 and clamp at 256 and above  (8 sums)
+[PASS] C3: exact .5 rounds UP for every s=1..31; just below .5 rounds DOWN  (125 sums)
+[PASS] C4: exhaustive grid: every M=1..255 x s=0..31 at acc 0, 1, max, 2^(s-1), 0xFFFFFF  (38760 sums)
+[PASS] C5: back-to-back extremes, one sum per cycle, q exactly 2 cycles later  (64 sums)
+[PASS] C6: q never X/Z for a valid sum (all corner sums)  (0 sums)
+-----------------------------------------------------------------
+TOTAL: 6 passed, 0 failed
+RESULT: PASS
+tb/unit/tb_ca_quant.v:50: $finish called at 635715000 (1ps)

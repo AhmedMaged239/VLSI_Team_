@@ -1,4 +1,4 @@
-rtl/controller_temp.v
+rtl/ca_controller.v
 rtl/input_side.v
 rtl/ca_pe.v
 rtl/ca_array.v

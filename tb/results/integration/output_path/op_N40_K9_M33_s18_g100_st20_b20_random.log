@@ -1,0 +1,5 @@
+pass 1: 256 words, 4 bands, 1855 cycles, array waited 0 cycles for a free half
+pass 2: 256 words, 4 bands, 1854 cycles, array waited 0 cycles for a free half
+No=32 M=33 s=18 gap=100 stall=20% busy=20% seed=1: 0 errors
+RESULT: PASS
+tb/integration/tb_output_path.v:232: $finish called at 37555000 (1ps)

@@ -1,0 +1,4 @@
+# c07: all-255, M=255 s=31: acc*M + 2^30 > 2^32 -> must give 2 (33-bit sum)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 107  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,255,31)
+

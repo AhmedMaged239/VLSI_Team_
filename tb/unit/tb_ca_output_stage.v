@@ -180,6 +180,7 @@ module tb_ca_output_stage;
   integer pass, i, nwords;
 
   initial begin
+    if ($test$plusargs("corners")) begin run_corners; $finish; end      // added corner tests (end of file)
     if (!$value$plusargs("case=%s", cname)) begin $display("ERROR: +case=<path> missing"); $finish; end
     if ($test$plusargs("vcd")) begin $dumpfile("tb_ca_output_stage.vcd"); $dumpvars(0, tb_ca_output_stage); end
     $sformat(fn, "%0s.cfg", cname); fd = $fopen(fn, "r");
@@ -213,4 +214,135 @@ module tb_ca_output_stage;
   end
 
   initial begin #50000000; $display("ERROR: timeout"); $display("RESULT: FAIL"); $finish; end   // 5 M cycles
+  // =====================================================================================================
+  // ADDED CORNER TESTS of ca_output_stage  (run with +corners;  run_tb_output_stage.sh runs them after the
+  // cases).  The sums and the expected pixels are made INSIDE the testbench (golden rescale:
+  // q = min(floor((2*acc*M + 2^s) / 2^(s+1)), 255)), then the checker above verifies every cycle.
+  //   C1  No = 63, M = 255, s = 31, extreme sums (0, 16,646,400, 0xFFFFFF and random): 8 bands A,B,A,..,
+  //       last column word mask 0111, exits every 2 cycles with no gap (band_done_set of one band while
+  //       the next band's first words are written)
+  //   C2  No = 57: the last tile column holds ONE output column and the last band ONE output row: words
+  //       completely outside the output must not be written at all (aux_we = 0, not just mask 0)
+  //   C3  asynchronous reset in the middle of a job (words in the 2-stage quantiser pipeline): aux_we and
+  //       band_done_set drop at once; after accept the whole job is exact
+  //   C4  accept after a job that stopped half-way (tile walk at R0/C0 != 0): accept alone clears the walk,
+  //       the next job writes to the right addresses
+  //   C5  X/Z: aux_we and band_done_set never X; address, mask and data never X while aux_we = 1
+  //   C6  M = 1, s = 0 with sums around 255/256 (clamp edge) and No = 16 (one band, half A only)
+  // =====================================================================================================
+  integer pass_count = 0, fail_count = 0, xz_errs = 0;
+  always @(posedge clk) if (rst_n) begin
+    if (^{aux_we, band_done_set} === 1'bx) xz_errs = xz_errs + 1;
+    if (aux_we === 1'b1 && ^{aux_waddr, aux_wmask, aux_wdata} === 1'bx) xz_errs = xz_errs + 1;
+  end
+
+  function [7:0] qgold(input [23:0] a, input integer mm, input integer ss);
+    reg [63:0] t;
+    begin
+      t = ((64'd2 * a * mm) + (64'd1 << ss)) >> (ss + 1);
+      qgold = (t > 64'd255) ? 8'hFF : t[7:0];
+    end
+  endfunction
+
+  // fill accv / pix for (No_, M_, S_): pattern 0 random, 1 extremes, 2 clamp edge (around 255/256)
+  task prep(input integer No_, input integer M_, input integer S_, input integer GAP_, input integer pattern);
+    integer t, e, cc, rr2, c2, r2;
+    reg [23:0] a;
+    begin
+      No = No_; M = M_; S = S_; GAP = GAP_;
+      nt = (No + 7) / 8; ntiles = nt * nt; nbands = nt;
+      for (t = 0; t < ntiles; t = t + 1)
+        for (e = 0; e < 8; e = e + 1)                    // exit e of tile t = tile row 7-e
+          for (cc = 0; cc < 8; cc = cc + 1) begin
+            case (pattern)
+              1: case (($random & 3)) 0: a = 24'd0; 1: a = 24'd16646400; 2: a = 24'hFFFFFF; default: a = $random % 16646401; endcase
+              2: a = 250 + ($random & 15);
+              default: a = ($random & 32'h7fffffff) % 16646401;
+            endcase
+            accv[(t*8 + e)*8 + cc] = a;
+            r2 = (t / nt) * 8 + 7 - e; c2 = (t % nt) * 8 + cc;
+            if (r2 < No && c2 < No) pix[r2*No + c2] = qgold(a, M, S);
+          end
+    end
+  endtask
+
+  task start_job;                                     // accept, then the settings (like the controller)
+    begin
+      @(negedge clk);
+      nex = 0; nwr = 0; nbd = 0; gt = 0; gr = 0; gcnt = 0; gen_done = 1'b0;
+      for (i = 0; i < 512; i = i + 1) aux[i] = 32'bx;
+      @(posedge clk); accept <= 1'b1; no <= 7'bx; m <= 8'bx; s <= 5'bx;
+      @(posedge clk); accept <= 1'b0; no <= No; m <= M; s <= S;
+      repeat (3) @(posedge clk);
+    end
+  endtask
+
+  task corner_job;                                    // a whole job, counted
+    begin
+      start_job;
+      go = 1'b1;
+      wait (gen_done);
+      repeat (20) @(posedge clk);
+      go = 1'b0;
+      nwords = No * ((No + 3) / 4);
+      if (nex != ntiles * 8) err("wrong number of exits");
+      if (nwr != nwords)     err("wrong number of AUX writes");
+      if (nbd != nbands)     err("wrong number of band_done_set pulses");
+    end
+  endtask
+
+  task creport(input [8*8-1:0] id, input [8*100-1:0] desc, input ok, input integer expv, input integer gotv);
+    begin
+      if (ok) begin pass_count = pass_count + 1; $display("[PASS] %0s: %0s", id, desc); end
+      else begin fail_count = fail_count + 1; $display("[FAIL] %0s: %0s  expected=%0d, got=%0d, cycle=%0d", id, desc, expv, gotv, cyc); end
+    end
+  endtask
+
+  integer e0;
+  reg     cz;
+  task run_corners;
+    begin
+      $display("tb_ca_output_stage: corner tests");
+      clear_ring;
+      #27 rst_n = 1'b1;
+      // C1
+      e0 = errs; prep(63, 255, 31, 0, 1); corner_job;
+      creport("C1", "No=63 M=255 s=31 extremes: 8 bands A/B, mask 0111 on the last column, no gaps",
+              errs == e0, 8, nbd);
+      // C2
+      e0 = errs; prep(57, 77, 9, 0, 0); corner_job;
+      creport("C2", "No=57: one-column last tile, one-row last band: no write for words fully outside",
+              errs == e0, 57 * 15, nwr);
+      // C3
+      e0 = errs; prep(40, 200, 18, 0, 0);
+      start_job; go = 1'b1;
+      wait (nex >= 21);
+      @(posedge clk); #3 rst_n = 1'b0;
+      #1 cz = (aux_we === 1'b0 && band_done_set === 2'b00);
+      go = 1'b0; gen_done = 1'b1;
+      @(negedge clk); clear_ring;
+      @(negedge clk); #2 rst_n = 1'b1;
+      repeat (3) @(negedge clk);
+      prep(40, 200, 18, 0, 0); corner_job;
+      creport("C3", "async reset mid job: aux_we / band_done_set 0 at once; the job after accept is exact",
+              cz && errs == e0, 1, cz);
+      // C4
+      e0 = errs; prep(64, 3, 16, 2, 0);
+      start_job; go = 1'b1;
+      wait (nex >= 8 * 11);                         // tile 11 of 64: R0 = 8, C0 = 24
+      go = 1'b0;
+      repeat (12) @(posedge clk);                   // the last exit's words are written (checked)
+      prep(33, 9, 3, 0, 0); corner_job;
+      creport("C4", "accept after a half-finished job clears the tile walk: next job at the right addresses",
+              errs == e0, 0, errs - e0);
+      // C6
+      e0 = errs; prep(16, 1, 0, 0, 2); corner_job;
+      creport("C6", "M=1 s=0, sums 250..265 (clamp edge), No=16 (one band, half A)", errs == e0, 0, errs - e0);
+      // C5
+      creport("C5", "no X/Z on aux_we / band_done_set, nor on address/mask/data of any write", xz_errs == 0, 0, xz_errs);
+      $display("-----------------------------------------------------------------");
+      $display("TOTAL: %0d passed, %0d failed", pass_count, fail_count);
+      if (fail_count == 0) $display("RESULT: PASS"); else $display("RESULT: FAIL");
+    end
+  endtask
 endmodule

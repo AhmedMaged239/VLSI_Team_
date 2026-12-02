@@ -1,0 +1,5 @@
+WARNING: tb/integration/tb_array_output.v:222: $readmemh(tb/results/integration/array_output/ao_N64_K3_M1_s10_g0_st0_random.ker): Not enough words in the file for the requested range [0:255].
+WARNING: tb/integration/tb_array_output.v:223: $readmemh(tb/results/integration/array_output/ao_N64_K3_M1_s10_g0_st0_random.out): Not enough words in the file for the requested range [0:1023].
+N=64 K=3 M=1 s=10 gap=0 stall=0%: 961 words, 2149 cycles, 0 errors
+RESULT: PASS
+tb/integration/tb_array_output.v:246: $finish called at 21485000 (1ps)

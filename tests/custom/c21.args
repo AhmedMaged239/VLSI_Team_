@@ -1,0 +1,4 @@
+# c21: input starvation: tiles wait for image rows
+# stall_in 90/16  stall_out 10/2  start_delay 0  seed 121  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (35,11,136,21)
+

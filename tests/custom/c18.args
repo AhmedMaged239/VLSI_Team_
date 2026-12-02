@@ -1,0 +1,4 @@
+# c18: prime N=47 K=13 -> O=35: partial right and bottom bands
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 118  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (47,13,204,22)
+

@@ -1,0 +1,6 @@
+WARNING: tb/integration/tb_array_output.v:221: $readmemh(tb/results/integration/array_output/ao_N21_K6_M1_s6_g0_st50_ramp.img): Not enough words in the file for the requested range [0:4095].
+WARNING: tb/integration/tb_array_output.v:222: $readmemh(tb/results/integration/array_output/ao_N21_K6_M1_s6_g0_st50_ramp.ker): Not enough words in the file for the requested range [0:255].
+WARNING: tb/integration/tb_array_output.v:223: $readmemh(tb/results/integration/array_output/ao_N21_K6_M1_s6_g0_st50_ramp.out): Not enough words in the file for the requested range [0:1023].
+N=21 K=6 M=1 s=6 gap=0 stall=50%: 64 words, 464 cycles, 0 errors
+RESULT: PASS
+tb/integration/tb_array_output.v:246: $finish called at 4635000 (1ps)

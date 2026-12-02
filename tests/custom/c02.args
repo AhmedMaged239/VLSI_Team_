@@ -1,0 +1,4 @@
+# c02: N=17 K=16 -> O=2: odd N (multi-flush rows), 1 output word
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 102  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (17,16,136,22)
+

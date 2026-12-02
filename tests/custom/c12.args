@@ -1,0 +1,4 @@
+# c12: zero kernel, then zero image: every output 0x00, no X
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 112  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (27,7,200,3) (29,10,77,1)
+

@@ -1,0 +1,4 @@
+# c01: N=16 K=16 -> O=1: one output word (1 valid byte), all 64 kernel words
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 101  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,131,22)
+

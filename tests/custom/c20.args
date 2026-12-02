@@ -1,0 +1,4 @@
+# c20: out_ready almost always 0 (99 %), array at full speed
+# stall_in 0/1  stall_out 99/4  start_delay 0  seed 120  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (24,8,144,20)
+

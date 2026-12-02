@@ -1,0 +1,232 @@
+[TB] tb/results/system/tests/S1_sweep_n_0: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_0.out
+[TB] tb/results/system/tests/S1_sweep_n_1: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_1.out
+[TB] tb/results/system/tests/S1_sweep_n_2: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_2.out
+[TB] tb/results/system/tests/S1_sweep_n_3: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_3.out
+[TB] tb/results/system/tests/S1_sweep_n_4: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_4.out
+[TB] tb/results/system/tests/S1_sweep_n_5: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_5.out
+[TB] tb/results/system/tests/S1_sweep_n_6: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_6.out
+[TB] tb/results/system/tests/S2_sweep_k_N16: 15 of 15 jobs done, 0 interface errors -> tb/results/system/tests/S2_sweep_k_N16.out
+[TB] tb/results/system/tests/S2_sweep_k_N17: 15 of 15 jobs done, 0 interface errors -> tb/results/system/tests/S2_sweep_k_N17.out
+[TB] tb/results/system/tests/S2_sweep_k_N63a: 8 of 8 jobs done, 0 interface errors -> tb/results/system/tests/S2_sweep_k_N63a.out
+[TB] tb/results/system/tests/S2_sweep_k_N63b: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S2_sweep_k_N63b.out
+[TB] tb/results/system/tests/S3_extreme_33bit: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_33bit.out
+[TB] tb/results/system/tests/S3_extreme_clamp: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_clamp.out
+[TB] tb/results/system/tests/S3_extreme_misc: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_misc.out
+[TB] tb/results/system/tests/S3_extreme_zero: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_zero.out
+[TB] tb/results/system/tests/S4_poison_a: 5 of 5 jobs done, 0 interface errors -> tb/results/system/tests/S4_poison_a.out
+[TB] tb/results/system/tests/S4_poison_b: 2 of 2 jobs done, 0 interface errors -> tb/results/system/tests/S4_poison_b.out
+[TB] tb/results/system/tests/S5_stall_in: 4 of 4 jobs done, 0 interface errors -> tb/results/system/tests/S5_stall_in.out
+[TB] tb/results/system/tests/S6_stall_out: 4 of 4 jobs done, 0 interface errors -> tb/results/system/tests/S6_stall_out.out
+[TB] tb/results/system/tests/S7_mixed: 4 of 4 jobs done, 0 interface errors -> tb/results/system/tests/S7_mixed.out
+[TB] tb/results/system/tests/S8_random_0: 6 of 6 jobs done, 0 interface errors -> tb/results/system/tests/S8_random_0.out
+[TB] tb/results/system/tests/S8_random_1: 6 of 6 jobs done, 0 interface errors -> tb/results/system/tests/S8_random_1.out
+[TB] tb/results/system/tests/S8_random_2: 6 of 6 jobs done, 0 interface errors -> tb/results/system/tests/S8_random_2.out
+[TB] tb/results/system/tests/p1: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/p1.out
+[TB] tb/results/system/tests/p2: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/p2.out
+[TB] tb/results/system/tests/p3: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/p3.out
+[TB] tb/results/system/tests/p4: 3 of 3 jobs done, 0 interface errors -> tb/results/system/tests/p4.out
+[TB] tb/results/system/tests/p5: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/p5.out
+[TB] tb/results/system/tests/p6: 2 of 2 jobs done, 0 interface errors -> tb/results/system/tests/p6.out
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 0 (N=16 K=3 M=31 s=20), 229 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 1 (N=17 K=4 M=82 s=1), 301 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 2 (N=18 K=5 M=69 s=22), 373 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 3 (N=19 K=6 M=28 s=15), 452 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 4 (N=20 K=7 M=101 s=5), 541 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 5 (N=21 K=8 M=225 s=17), 652 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_0 job 6 (N=22 K=9 M=71 s=8), 759 cycles
+tb/results/system/tests/S1_sweep_n_0: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 0 (N=23 K=10 M=118 s=17), 873 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 1 (N=24 K=11 M=26 s=4), 997 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 2 (N=25 K=12 M=91 s=24), 1147 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 3 (N=26 K=13 M=144 s=1), 1289 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 4 (N=27 K=14 M=183 s=4), 1438 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 5 (N=28 K=15 M=69 s=14), 1597 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_1 job 6 (N=29 K=16 M=241 s=2), 1786 cycles
+tb/results/system/tests/S1_sweep_n_1: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 0 (N=30 K=2 M=1 s=1), 564 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 1 (N=31 K=3 M=234 s=14), 679 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 2 (N=32 K=4 M=236 s=15), 890 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 3 (N=33 K=5 M=145 s=27), 1169 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 4 (N=34 K=6 M=58 s=10), 1468 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 5 (N=35 K=7 M=31 s=19), 1801 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_2 job 6 (N=36 K=8 M=237 s=5), 2165 cycles
+tb/results/system/tests/S1_sweep_n_2: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 0 (N=37 K=9 M=238 s=31), 2579 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 1 (N=38 K=10 M=66 s=24), 3009 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 2 (N=39 K=11 M=37 s=17), 3473 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 3 (N=40 K=12 M=30 s=24), 3968 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 4 (N=41 K=13 M=252 s=28), 4517 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 5 (N=42 K=14 M=138 s=22), 5078 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_3 job 6 (N=43 K=15 M=248 s=29), 5673 cycles
+tb/results/system/tests/S1_sweep_n_3: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 0 (N=44 K=16 M=148 s=17), 6299 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 1 (N=45 K=2 M=181 s=1), 864 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 2 (N=46 K=3 M=97 s=30), 1280 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 3 (N=47 K=4 M=90 s=5), 1797 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 4 (N=48 K=5 M=26 s=14), 2388 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 5 (N=49 K=6 M=160 s=10), 3063 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_4 job 6 (N=50 K=7 M=58 s=11), 3800 cycles
+tb/results/system/tests/S1_sweep_n_4: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 0 (N=51 K=8 M=209 s=5), 4608 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 1 (N=52 K=9 M=239 s=4), 5490 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 2 (N=53 K=10 M=168 s=22), 6460 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 3 (N=54 K=11 M=165 s=12), 7488 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 4 (N=55 K=12 M=206 s=1), 8587 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 5 (N=56 K=13 M=246 s=17), 9760 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_5 job 6 (N=57 K=14 M=55 s=22), 11025 cycles
+tb/results/system/tests/S1_sweep_n_5: PASS
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 0 (N=58 K=15 M=5 s=31), 12344 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 1 (N=59 K=16 M=244 s=24), 13734 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 2 (N=60 K=2 M=115 s=31), 1864 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 3 (N=61 K=3 M=116 s=3), 2230 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 4 (N=62 K=4 M=156 s=7), 3104 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 5 (N=63 K=5 M=95 s=25), 4147 cycles
+[PASS] SYS: tb/results/system/tests/S1_sweep_n_6 job 6 (N=64 K=6 M=106 s=27), 5317 cycles
+tb/results/system/tests/S1_sweep_n_6: PASS
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 0 (N=16 K=2 M=252 s=12), 207 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 1 (N=16 K=3 M=241 s=21), 229 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 2 (N=16 K=4 M=161 s=20), 286 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 3 (N=16 K=5 M=129 s=9), 340 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 4 (N=16 K=6 M=118 s=9), 421 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 5 (N=16 K=7 M=195 s=9), 502 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 6 (N=16 K=8 M=169 s=18), 592 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 7 (N=16 K=9 M=226 s=10), 278 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 8 (N=16 K=10 M=232 s=14), 315 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 9 (N=16 K=11 M=108 s=22), 341 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 10 (N=16 K=12 M=142 s=22), 374 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 11 (N=16 K=13 M=156 s=19), 404 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 12 (N=16 K=14 M=199 s=18), 445 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 13 (N=16 K=15 M=218 s=8), 486 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N16 job 14 (N=16 K=16 M=227 s=21), 530 cycles
+tb/results/system/tests/S2_sweep_k_N16: PASS
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 0 (N=17 K=2 M=51 s=21), 191 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 1 (N=17 K=3 M=78 s=9), 253 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 2 (N=17 K=4 M=231 s=19), 301 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 3 (N=17 K=5 M=110 s=11), 369 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 4 (N=17 K=6 M=28 s=11), 431 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 5 (N=17 K=7 M=86 s=21), 523 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 6 (N=17 K=8 M=43 s=13), 612 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 7 (N=17 K=9 M=8 s=9), 713 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 8 (N=17 K=10 M=68 s=11), 329 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 9 (N=17 K=11 M=119 s=11), 370 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 10 (N=17 K=12 M=136 s=21), 397 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 11 (N=17 K=13 M=223 s=21), 434 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 12 (N=17 K=14 M=243 s=16), 465 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 13 (N=17 K=15 M=116 s=16), 510 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N17 job 14 (N=17 K=16 M=5 s=14), 552 cycles
+tb/results/system/tests/S2_sweep_k_N17: PASS
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 0 (N=63 K=2 M=102 s=19), 1807 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 1 (N=63 K=3 M=160 s=15), 2315 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 2 (N=63 K=4 M=20 s=9), 3089 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 3 (N=63 K=5 M=124 s=23), 4147 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 4 (N=63 K=6 M=204 s=18), 5286 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 5 (N=63 K=7 M=140 s=11), 6557 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 6 (N=63 K=8 M=121 s=9), 6281 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63a job 7 (N=63 K=9 M=216 s=15), 7533 cycles
+tb/results/system/tests/S2_sweep_k_N63a: PASS
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 0 (N=63 K=10 M=164 s=9), 8783 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 1 (N=63 K=11 M=130 s=22), 10163 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 2 (N=63 K=12 M=7 s=20), 11597 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 3 (N=63 K=13 M=116 s=12), 13201 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 4 (N=63 K=14 M=92 s=9), 14862 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 5 (N=63 K=15 M=236 s=19), 16625 cycles
+[PASS] SYS: tb/results/system/tests/S2_sweep_k_N63b job 6 (N=63 K=16 M=176 s=16), 13809 cycles
+tb/results/system/tests/S2_sweep_k_N63b: PASS
+[PASS] SYS: tb/results/system/tests/S3_extreme_33bit job 0 (N=64 K=16 M=255 s=31), 18510 cycles
+tb/results/system/tests/S3_extreme_33bit: PASS
+[PASS] SYS: tb/results/system/tests/S3_extreme_clamp job 0 (N=64 K=16 M=255 s=0), 18510 cycles
+tb/results/system/tests/S3_extreme_clamp: PASS
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 0 (N=64 K=2 M=77 s=9), 2087 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 1 (N=16 K=16 M=200 s=20), 530 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 2 (N=16 K=2 M=1 s=1), 207 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 3 (N=17 K=3 M=1 s=4), 253 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 4 (N=18 K=2 M=1 s=3), 286 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 5 (N=64 K=3 M=255 s=0), 2257 cycles
+[PASS] SYS: tb/results/system/tests/S3_extreme_misc job 6 (N=19 K=5 M=3 s=0), 387 cycles
+tb/results/system/tests/S3_extreme_misc: PASS
+[PASS] SYS: tb/results/system/tests/S3_extreme_zero job 0 (N=64 K=16 M=1 s=31), 18510 cycles
+tb/results/system/tests/S3_extreme_zero: PASS
+[PASS] SYS: tb/results/system/tests/S4_poison_a job 0 (N=37 K=5 M=1 s=0), 1669 cycles
+[PASS] SYS: tb/results/system/tests/S4_poison_a job 1 (N=37 K=5 M=1 s=0), 1669 cycles
+[PASS] SYS: tb/results/system/tests/S4_poison_a job 2 (N=16 K=2 M=255 s=0), 207 cycles
+[PASS] SYS: tb/results/system/tests/S4_poison_a job 3 (N=16 K=2 M=255 s=0), 207 cycles
+[PASS] SYS: tb/results/system/tests/S4_poison_a job 4 (N=23 K=7 M=9 s=3), 1017 cycles
+tb/results/system/tests/S4_poison_a: PASS
+[PASS] SYS: tb/results/system/tests/S4_poison_b job 0 (N=64 K=16 M=1 s=0), 18510 cycles
+[PASS] SYS: tb/results/system/tests/S4_poison_b job 1 (N=64 K=16 M=255 s=0), 18510 cycles
+tb/results/system/tests/S4_poison_b: PASS
+[PASS] SYS: tb/results/system/tests/S5_stall_in job 0 (N=19 K=3 M=77 s=9), 1569 cycles
+[PASS] SYS: tb/results/system/tests/S5_stall_in job 1 (N=40 K=9 M=200 s=18), 7091 cycles
+[PASS] SYS: tb/results/system/tests/S5_stall_in job 2 (N=64 K=2 M=50 s=10), 16423 cycles
+[PASS] SYS: tb/results/system/tests/S5_stall_in job 3 (N=33 K=16 M=130 s=22), 7063 cycles
+tb/results/system/tests/S5_stall_in: PASS
+[PASS] SYS: tb/results/system/tests/S6_stall_out job 0 (N=19 K=3 M=77 s=9), 9040 cycles
+[PASS] SYS: tb/results/system/tests/S6_stall_out job 1 (N=40 K=9 M=200 s=18), 42563 cycles
+[PASS] SYS: tb/results/system/tests/S6_stall_out job 2 (N=64 K=2 M=50 s=10), 144657 cycles
+[PASS] SYS: tb/results/system/tests/S6_stall_out job 3 (N=33 K=16 M=130 s=22), 14738 cycles
+tb/results/system/tests/S6_stall_out: PASS
+[PASS] SYS: tb/results/system/tests/S7_mixed job 0 (N=19 K=3 M=77 s=9), 811 cycles
+[PASS] SYS: tb/results/system/tests/S7_mixed job 1 (N=40 K=9 M=200 s=18), 3252 cycles
+[PASS] SYS: tb/results/system/tests/S7_mixed job 2 (N=64 K=2 M=50 s=10), 6930 cycles
+[PASS] SYS: tb/results/system/tests/S7_mixed job 3 (N=33 K=16 M=130 s=22), 4324 cycles
+tb/results/system/tests/S7_mixed: PASS
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 0 (N=54 K=9 M=10 s=9), 5674 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 1 (N=42 K=15 M=117 s=15), 5764 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 2 (N=31 K=15 M=159 s=19), 3341 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 3 (N=22 K=7 M=125 s=30), 597 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 4 (N=30 K=10 M=32 s=30), 1841 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_0 job 5 (N=58 K=10 M=124 s=10), 8764 cycles
+tb/results/system/tests/S8_random_0: PASS
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 0 (N=30 K=10 M=72 s=18), 1886 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 1 (N=62 K=12 M=91 s=16), 11771 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 2 (N=40 K=2 M=146 s=18), 3085 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 3 (N=61 K=10 M=85 s=6), 9060 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 4 (N=34 K=8 M=179 s=17), 2244 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_1 job 5 (N=44 K=8 M=56 s=11), 3466 cycles
+tb/results/system/tests/S8_random_1: PASS
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 0 (N=45 K=16 M=114 s=19), 6565 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 1 (N=55 K=14 M=69 s=26), 11243 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 2 (N=51 K=13 M=122 s=7), 7191 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 3 (N=25 K=6 M=99 s=29), 940 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 4 (N=37 K=11 M=83 s=11), 3594 cycles
+[PASS] SYS: tb/results/system/tests/S8_random_2 job 5 (N=56 K=3 M=207 s=6), 1906 cycles
+tb/results/system/tests/S8_random_2: PASS
+[PASS] SYS: tb/results/system/tests/p1 job 0 (N=16 K=3 M=1 s=0), 229 cycles
+tb/results/system/tests/p1: PASS
+[PASS] SYS: tb/results/system/tests/p2 job 0 (N=20 K=4 M=139 s=18), 493 cycles
+tb/results/system/tests/p2: PASS
+[PASS] SYS: tb/results/system/tests/p3 job 0 (N=32 K=13 M=193 s=22), 2596 cycles
+tb/results/system/tests/p3: PASS
+[PASS] SYS: tb/results/system/tests/p4 job 0 (N=16 K=2 M=176 s=16), 207 cycles
+[PASS] SYS: tb/results/system/tests/p4 job 1 (N=40 K=7 M=155 s=20), 2662 cycles
+[PASS] SYS: tb/results/system/tests/p4 job 2 (N=16 K=3 M=1 s=0), 229 cycles
+tb/results/system/tests/p4: PASS
+[PASS] SYS: tb/results/system/tests/p5 job 0 (N=24 K=5 M=172 s=19), 975 cycles
+tb/results/system/tests/p5: PASS
+[PASS] SYS: tb/results/system/tests/p6 job 0 (N=64 K=3 M=129 s=17), 2257 cycles
+[PASS] SYS: tb/results/system/tests/p6 job 1 (N=64 K=16 M=138 s=22), 18510 cycles
+tb/results/system/tests/p6: PASS
+tests passed: 29 of 29
+[PASS] C1: outputs ready/done/in_ready/out_valid are 0 during reset
+[PASS] C11: idle: in_ready = 0 while junk is offered, no output, no done
+[PASS] N1: N=16 K=3 M=1 s=0 random: every output word right, one done
+[PASS] N2: N=40 K=7 M=155 s=20, 30% stalls both sides, back to back
+[PASS] C2: no X/Z on any control output, nor on out_data while valid (all cycles so far)
+[PASS] C3: start held high during the job: exactly one accept, ready = 0 until done
+[PASS] C4: async reset mid input stream: outputs 0 at once; next job exact
+[PASS] C5: async reset with out_valid=1 held: out_valid drops at once; next job exact
+[PASS] C6: out_ready = 0 for 3000 cycles at the first word: word held, then all exact
+[PASS] C7: back to back: N=24 K=16 all-255 -> all-0 -> N=17 all-1 (no stale state)
+[PASS] C8: acc=16646400 M=255 s=31: every pixel = 2 (33-bit round sum)
+[PASS] C9: N=64 K=2: No=63, 993 output words, done after the 993rd
+[PASS] C10: N=K=16: one output pixel in one zero-padded word
+[PASS] C12: acc*M/2^s = 0.5 exactly rounds UP to 1
+[PASS] C13: N=64 K=16 s=0 small data, 50% stalls on both sides
+[PASS] C14: one done per completed job, no output or done while idle
+-----------------------------------------------------------------
+monitor errors: 0   accepts: 16   dones: 14
+TOTAL: 16 passed, 0 failed
+tb/integration/tb_conv_accel_corners.v:438: $finish called at 371740000 (1ps)
+-----------------------------------------------------------------
+system jobs: 150 passed, 0 failed   corner tests: 16 passed, 0 failed
+TOTAL: 166 passed, 0 failed

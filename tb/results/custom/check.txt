@@ -1,0 +1,135 @@
+tests/custom/c01 job 0 (N=16 K=16 M=131 s=22): PASS, 530 cycles
+tests/custom/c01: PASS
+tests/custom/c02 job 0 (N=17 K=16 M=136 s=22): PASS, 552 cycles
+tests/custom/c02: PASS
+tests/custom/c03 job 0 (N=64 K=2 M=168 s=17): PASS, 2087 cycles
+tests/custom/c03: PASS
+tests/custom/c04 job 0 (N=63 K=16 M=131 s=22): PASS, 13809 cycles
+tests/custom/c04: PASS
+tests/custom/c05 job 0 (N=16 K=9 M=175 s=21): PASS, 278 cycles
+tests/custom/c05 job 1 (N=17 K=9 M=136 s=19): PASS, 713 cycles
+tests/custom/c05 job 2 (N=18 K=9 M=128 s=22): PASS, 718 cycles
+tests/custom/c05 job 3 (N=19 K=9 M=149 s=15): PASS, 725 cycles
+tests/custom/c05 job 4 (N=20 K=9 M=189 s=21): PASS, 722 cycles
+tests/custom/c05 job 5 (N=21 K=9 M=165 s=19): PASS, 755 cycles
+tests/custom/c05 job 6 (N=22 K=9 M=252 s=23): PASS, 759 cycles
+tests/custom/c05 job 7 (N=23 K=9 M=160 s=14): PASS, 773 cycles
+tests/custom/c05: PASS
+tests/custom/c06 job 0 (N=33 K=8 M=140 s=20): PASS, 2124 cycles
+tests/custom/c06 job 1 (N=33 K=9 M=189 s=21): PASS, 2509 cycles
+tests/custom/c06: PASS
+tests/custom/c07 job 0 (N=16 K=16 M=255 s=31): PASS, 530 cycles
+tests/custom/c07: PASS
+tests/custom/c08 job 0 (N=25 K=11 M=255 s=0): PASS, 1029 cycles
+tests/custom/c08: PASS
+tests/custom/c09 job 0 (N=16 K=2 M=1 s=1): PASS, 207 cycles
+tests/custom/c09 job 1 (N=18 K=2 M=1 s=1): PASS, 286 cycles
+tests/custom/c09 job 2 (N=20 K=2 M=1 s=1): PASS, 311 cycles
+tests/custom/c09 job 3 (N=21 K=3 M=1 s=9): PASS, 404 cycles
+tests/custom/c09: PASS
+tests/custom/c10 job 0 (N=31 K=15 M=1 s=31): PASS, 3241 cycles
+tests/custom/c10: PASS
+tests/custom/c11 job 0 (N=22 K=16 M=1 s=16): PASS, 620 cycles
+tests/custom/c11: PASS
+tests/custom/c12 job 0 (N=27 K=7 M=200 s=3): PASS, 1071 cycles
+tests/custom/c12 job 1 (N=29 K=10 M=77 s=1): PASS, 1744 cycles
+tests/custom/c12: PASS
+tests/custom/c13 job 0 (N=25 K=9 M=1 s=0): PASS, 1467 cycles
+tests/custom/c13 job 1 (N=25 K=9 M=1 s=0): PASS, 1467 cycles
+tests/custom/c13: PASS
+tests/custom/c14 job 0 (N=32 K=16 M=1 s=0): PASS, 3598 cycles
+tests/custom/c14: PASS
+tests/custom/c15 job 0 (N=32 K=5 M=1 s=8): PASS, 1124 cycles
+tests/custom/c15: PASS
+tests/custom/c16 job 0 (N=64 K=14 M=161 s=22): PASS, 14889 cycles
+tests/custom/c16: PASS
+tests/custom/c17 job 0 (N=37 K=12 M=229 s=22): PASS, 3927 cycles
+tests/custom/c17: PASS
+tests/custom/c18 job 0 (N=47 K=13 M=204 s=22): PASS, 6861 cycles
+tests/custom/c18: PASS
+tests/custom/c19 job 0 (N=41 K=6 M=212 s=20): PASS, 45505 cycles
+tests/custom/c19: PASS
+tests/custom/c20 job 0 (N=24 K=8 M=144 s=20): PASS, 18912 cycles
+tests/custom/c20: PASS
+tests/custom/c21 job 0 (N=35 K=11 M=136 s=21): PASS, 4900 cycles
+tests/custom/c21: PASS
+tests/custom/c22 job 0 (N=28 K=7 M=156 s=20): PASS, 5632 cycles
+tests/custom/c22: PASS
+tests/custom/c23 job 0 (N=64 K=16 M=245 s=23): PASS, 19655 cycles
+tests/custom/c23: PASS
+tests/custom/c24 job 0 (N=19 K=4 M=216 s=19): PASS, 361 cycles
+tests/custom/c24 job 1 (N=32 K=10 M=142 s=21): PASS, 1965 cycles
+tests/custom/c24 job 2 (N=21 K=15 M=150 s=22): PASS, 728 cycles
+tests/custom/c24: PASS
+tests/custom/c25 job 0 (N=64 K=16 M=255 s=0): PASS, 18510 cycles
+tests/custom/c25 job 1 (N=17 K=3 M=1 s=0): PASS, 253 cycles
+tests/custom/c25 job 2 (N=19 K=5 M=1 s=0): PASS, 387 cycles
+tests/custom/c25: PASS
+tests/custom/c26 job 0 (N=23 K=6 M=1 s=0): PASS, 836 cycles
+tests/custom/c26 job 1 (N=23 K=6 M=255 s=16): PASS, 836 cycles
+tests/custom/c26 job 2 (N=23 K=6 M=128 s=12): PASS, 836 cycles
+tests/custom/c26 job 3 (N=23 K=6 M=1 s=31): PASS, 836 cycles
+tests/custom/c26: PASS
+tests/custom/c27 job 0 (N=64 K=16 M=133 s=22): PASS, 18510 cycles
+tests/custom/c27 job 1 (N=16 K=2 M=232 s=17): PASS, 207 cycles
+tests/custom/c27 job 2 (N=63 K=15 M=151 s=22): PASS, 16625 cycles
+tests/custom/c27 job 3 (N=16 K=16 M=132 s=22): PASS, 530 cycles
+tests/custom/c27: PASS
+tests/custom/c28 job 0 (N=34 K=6 M=130 s=19): PASS, 1468 cycles
+tests/custom/c28 job 1 (N=36 K=8 M=249 s=21): PASS, 2165 cycles
+tests/custom/c28 job 2 (N=26 K=10 M=180 s=21): PASS, 1712 cycles
+tests/custom/c28 job 3 (N=44 K=12 M=247 s=22): PASS, 5987 cycles
+tests/custom/c28 job 4 (N=30 K=14 M=177 s=22): PASS, 2901 cycles
+tests/custom/c28 job 5 (N=26 K=15 M=143 s=22): PASS, 1576 cycles
+tests/custom/c28: PASS
+tests/custom/c29 job 0 (N=54 K=6 M=250 s=20): PASS, 4292 cycles
+tests/custom/c29 job 1 (N=23 K=7 M=211 s=18): PASS, 1146 cycles
+tests/custom/c29 job 2 (N=28 K=11 M=182 s=16): PASS, 2175 cycles
+tests/custom/c29 job 3 (N=27 K=11 M=173 s=23): PASS, 2175 cycles
+tests/custom/c29 job 4 (N=49 K=11 M=133 s=21): PASS, 5822 cycles
+tests/custom/c29 job 5 (N=25 K=11 M=148 s=20): PASS, 1282 cycles
+tests/custom/c29 job 6 (N=27 K=4 M=165 s=13): PASS, 967 cycles
+tests/custom/c29 job 7 (N=23 K=4 M=161 s=20): PASS, 820 cycles
+tests/custom/c29 job 8 (N=17 K=12 M=210 s=22): PASS, 583 cycles
+tests/custom/c29 job 9 (N=19 K=16 M=138 s=22): PASS, 752 cycles
+tests/custom/c29 job 10 (N=20 K=16 M=131 s=17): PASS, 785 cycles
+tests/custom/c29 job 11 (N=53 K=7 M=213 s=22): PASS, 4325 cycles
+tests/custom/c29 job 12 (N=52 K=10 M=176 s=21): PASS, 6919 cycles
+tests/custom/c29 job 13 (N=48 K=6 M=208 s=17): PASS, 3361 cycles
+tests/custom/c29 job 14 (N=25 K=2 M=186 s=14): PASS, 730 cycles
+tests/custom/c29 job 15 (N=48 K=9 M=128 s=22): PASS, 4340 cycles
+tests/custom/c29: PASS
+tests/custom/c30 job 0 (N=17 K=8 M=246 s=21): PASS, 657 cycles
+tests/custom/c30 job 1 (N=19 K=13 M=141 s=21): PASS, 553 cycles
+tests/custom/c30 job 2 (N=23 K=9 M=158 s=15): PASS, 874 cycles
+tests/custom/c30 job 3 (N=20 K=12 M=144 s=23): PASS, 1152 cycles
+tests/custom/c30 job 4 (N=27 K=12 M=147 s=11): PASS, 1316 cycles
+tests/custom/c30 job 5 (N=28 K=16 M=129 s=22): PASS, 1908 cycles
+tests/custom/c30 job 6 (N=24 K=5 M=213 s=16): PASS, 742 cycles
+tests/custom/c30 job 7 (N=33 K=4 M=1 s=0): PASS, 1026 cycles
+tests/custom/c30 job 8 (N=27 K=9 M=128 s=22): PASS, 1590 cycles
+tests/custom/c30 job 9 (N=28 K=14 M=203 s=12): PASS, 1592 cycles
+tests/custom/c30 job 10 (N=27 K=9 M=213 s=21): PASS, 1581 cycles
+tests/custom/c30 job 11 (N=18 K=9 M=145 s=19): PASS, 799 cycles
+tests/custom/c30 job 12 (N=20 K=12 M=156 s=16): PASS, 1172 cycles
+tests/custom/c30 job 13 (N=40 K=3 M=140 s=19): PASS, 1256 cycles
+tests/custom/c30 job 14 (N=20 K=16 M=177 s=12): PASS, 664 cycles
+tests/custom/c30 job 15 (N=24 K=16 M=140 s=22): PASS, 1827 cycles
+tests/custom/c30 job 16 (N=34 K=13 M=148 s=21): PASS, 2793 cycles
+tests/custom/c30 job 17 (N=38 K=9 M=236 s=16): PASS, 2767 cycles
+tests/custom/c30 job 18 (N=26 K=12 M=143 s=23): PASS, 1297 cycles
+tests/custom/c30 job 19 (N=19 K=9 M=132 s=10): PASS, 789 cycles
+tests/custom/c30 job 20 (N=32 K=5 M=151 s=19): PASS, 1206 cycles
+tests/custom/c30 job 21 (N=25 K=8 M=129 s=18): PASS, 1302 cycles
+tests/custom/c30 job 22 (N=40 K=15 M=213 s=17): PASS, 5789 cycles
+tests/custom/c30 job 23 (N=26 K=16 M=162 s=24): PASS, 1871 cycles
+tests/custom/c30 job 24 (N=27 K=8 M=186 s=10): PASS, 1349 cycles
+tests/custom/c30 job 25 (N=38 K=10 M=154 s=21): PASS, 3146 cycles
+tests/custom/c30 job 26 (N=38 K=2 M=175 s=10): PASS, 1099 cycles
+tests/custom/c30 job 27 (N=35 K=15 M=220 s=17): PASS, 3474 cycles
+tests/custom/c30 job 28 (N=35 K=13 M=246 s=24): PASS, 2826 cycles
+tests/custom/c30 job 29 (N=27 K=12 M=154 s=11): PASS, 1281 cycles
+tests/custom/c30 job 30 (N=39 K=7 M=191 s=20): PASS, 2730 cycles
+tests/custom/c30 job 31 (N=18 K=13 M=130 s=21): PASS, 538 cycles
+tests/custom/c30: PASS
+tests passed: 30 of 30

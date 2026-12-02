@@ -1,0 +1,4 @@
+# c23: max workload with heavy stalls: port-0 and port-1 arbitration
+# stall_in 50/8  stall_out 60/16  start_delay 0  seed 123  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,16,245,23)
+

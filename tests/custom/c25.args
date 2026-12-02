@@ -1,0 +1,4 @@
+# c25: poison: max all-255 job, then all-1 (O=15), then all-0 - no leftover bytes
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 125  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,16,255,0) (17,3,1,0) (19,5,1,0)
+

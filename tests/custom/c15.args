@@ -1,0 +1,4 @@
+# c15: 255 impulses on tile seams (rows/cols 7,8,9,15,16,17,31), weights 1..25: halo between tiles
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 115  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (32,5,1,8)
+
