@@ -1,0 +1,4 @@
+# c13: one-hot W[0][0] then W[8][8] on a unique ramp: flipped / transposed / off-by-one
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 113  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (25,9,1,0) (25,9,1,0)
+

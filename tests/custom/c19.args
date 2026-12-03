@@ -1,0 +1,4 @@
+# c19: severe output back-pressure: ping-pong halves fill up
+# stall_in 10/2  stall_out 90/32  start_delay 0  seed 119  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (41,6,212,20)
+

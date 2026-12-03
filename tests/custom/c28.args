@@ -1,0 +1,4 @@
+# c28: K = 6, 8, 10, 12, 14, 15 (not in the public tests), calibrated M/s
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 128  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (34,6,130,19) (36,8,249,21) (26,10,180,21) (44,12,247,22) (30,14,177,22) (26,15,143,22)
+

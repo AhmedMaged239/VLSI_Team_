@@ -1,0 +1,4 @@
+# c03: N=64 K=2 -> O=63: 993 output words, 64 tiles, 18-cycle tile spacing
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 103  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,168,17)
+

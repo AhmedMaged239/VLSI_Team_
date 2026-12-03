@@ -1,0 +1,4 @@
+# c22: rare but very long (up to 2500 cycles) freezes on both sides
+# stall_in 1/2500  stall_out 1/2500  start_delay 0  seed 122  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (28,7,156,20)
+

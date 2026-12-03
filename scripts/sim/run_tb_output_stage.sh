@@ -1,10 +1,14 @@
 #!/bin/sh
 # Unit test of ca_output_stage + ca_quant (every output size 1..63).  Run from the repository root:  sh scripts/sim/run_tb_output_stage.sh [+seed=<n>] [+vcd]
 # Needs: iverilog, vvp, python3, model/gold.py.   One PASS / FAIL line per case.
+# Added: the directed corner tests of the testbench (+corners) run after the cases.
+# Summary log: tb/results/unit/tb_ca_output_stage.log, ending with "TOTAL: X passed, Y failed".
 # Case files and logs go to tb/results/unit/output_stage/.  Exit code 0 only when every case passes.
 cd "$(dirname "$0")/../.." || exit 1
 OUT=tb/results/unit/output_stage
+LOG=tb/results/unit/tb_ca_output_stage.log
 mkdir -p "$OUT"
+: > "$LOG"
 iverilog -g2005 -Wall -s tb_ca_output_stage -o "$OUT/tb.vvp" \
     rtl/ca_quant.v rtl/ca_output_stage.v tb/unit/tb_ca_output_stage.v || { echo "COMPILE FAILED"; exit 1; }
 fail=0; n=0
@@ -15,9 +19,10 @@ while read N K M SH G ST B D SD; do
     vvp -n "$OUT/tb.vvp" +case="$OUT/$name" "$@" > "$OUT/$name.log"
     n=$((n+1))
     if grep -q "RESULT: PASS" "$OUT/$name.log" && ! grep -q "ERROR" "$OUT/$name.log"; then
-        echo "PASS  $name"
+        echo "PASS  $name"; echo "[PASS] CASE: $name" >> "$LOG"
     else
         echo "FAIL  $name   (see $OUT/$name.log)"; fail=$((fail+1))
+        echo "[FAIL] CASE: $name (see $OUT/$name.log)" >> "$LOG"
     fi
 done << 'CASES'
 16 16 3 17 0 0 0 random 1
@@ -94,4 +99,11 @@ done << 'CASES'
 40 9 200 18 350 0 0 random 109
 CASES
 echo "$n cases, $fail failed"
-if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi
+# ---- added corner tests
+vvp -n "$OUT/tb.vvp" +corners > "$OUT/corners.log"
+grep -v "^TOTAL\|^RESULT\|finish called" "$OUT/corners.log" | tee -a "$LOG"
+cp_pass=$(grep -c "^\[PASS\]" "$OUT/corners.log"); cp_fail=$(grep -c "^\[FAIL\]" "$OUT/corners.log")
+grep -q "^TOTAL:" "$OUT/corners.log" || cp_fail=$((cp_fail+1))
+pass=$((n - fail + cp_pass)); fail=$((fail + cp_fail))
+echo "TOTAL: $pass passed, $fail failed" | tee -a "$LOG"
+if [ "$fail" -eq 0 ]; then echo "RESULT: PASS" | tee -a "$LOG"; else echo "RESULT: FAIL" | tee -a "$LOG"; exit 1; fi

@@ -1,0 +1,4 @@
+PERF job 0 cycles 1467 compute 1296 wait_in 134 wait_out 0 tail 36 out_block 0 in_last 199 tiles 9
+PERF job 1 cycles 1467 compute 1296 wait_in 134 wait_out 0 tail 36 out_block 0 in_last 199 tiles 9
+[TB] tests/custom/c13: 2 of 2 jobs done, 0 interface errors -> tests/custom/c13.out
+tb/tb_conv_accel.v:278: $finish called at 29905000 (1ps)

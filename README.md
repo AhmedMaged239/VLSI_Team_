@@ -13,24 +13,36 @@ Convolution accelerator, CMPG307 VLSI, Fall 2026. The specification is the proje
 | `tests/public/` | Public tests: `<name>.in` (jobs and stalls, read by the testbench) and `<name>.exp` (expected outputs) |
 | `scripts/check.py` | Compares the recorded outputs with the expected ones; pass or fail per job and per test |
 
-Team files added so far (handout, Submission, Table 2). Kit files keep their paths; team
+Team files (handout, Submission, Table 2). Kit files keep their paths; team
 testbenches and scripts are grouped by category:
 
 | Path | Content |
 |---|---|
 | **RTL** | |
-| `rtl/conv_accel.v` | Top module, integration stage 1: temporary controller + input side + the five SRAM macros (back end not built yet) |
-| `rtl/controller_temp.v` | **Temporary, for testing only**: job FSM (ready / accept / done), latches N and ceil(K*K/4); ends a job when the input is stored. Replaced by the real controller later |
+| `rtl/conv_accel.v` | Top module, FULL integration: controller + input side + loader + 8x8 array + output stage + output side + the five SRAM macros |
+| `rtl/ca_controller.v` | Controller (`ca_controller`): job FSM (ready / accept / done), job settings, tile scheduler (one window step per cycle), rows and ping-pong interlocks |
 | `rtl/input_side.v` | Input side (`ca_input_side`): input stream to the image banks (row-aligned) and the kernel to AUX |
+| `rtl/ca_loader.v` | Array feeder (`ca_loader`): window steps -> 8 skewed pixel lanes + weight stream, bank port allocation |
+| `rtl/ca_pe.v`, `rtl/ca_array.v` | Processing element and the 8x8 output-stationary systolic array with the downward drain |
+| `rtl/ca_quant.v`, `rtl/ca_output_stage.v` | Rescaling unit (2-stage) and the output stage (4 quantisers, packed AUX band writes) |
+| `rtl/ca_output_side.v` | Output side: AUX bands -> row-major output stream (valid/ready) |
 | **Testbenches** (`tb/`) | |
-| `tb/tb_conv_accel.v` | Kit testbench (full accelerator; needs the back end) |
-| `tb/unit/tb_ca_input_side.v` | Unit test: the input side alone, SRAM macro models inside the testbench |
-| `tb/integration/tb_input_path.v` | Integration test: `conv_accel` + input side + SRAM macros, read back through the SRAM ports |
-| `tb/results/unit/`, `tb/results/integration/` | Logs (and compiled simulations, waveforms) of the team testbenches |
+| `tb/tb_conv_accel.v` | Kit testbench (full accelerator) |
+| `tb/sram_quiet.v` | Simulation helper: turns off the SRAM models' per-access messages in the kit testbench (faster runs) |
+| `tb/unit/tb_ca_input_side.v` | Unit test: the input side alone, SRAM macro models inside the testbench (+ corner tests C1..C6) |
+| `tb/unit/tb_ca_quant.v` | Unit test of ca_quant (+ corner tests C1..C6, `+corners`) |
+| `tb/unit/tb_ca_pe.v`, `tb/unit/tb_ca_array.v` | Unit tests of ca_pe and ca_array (directed, golden model inside) |
+| `tb/unit/tb_loader_array.v` | Unit test of ca_loader + ca_array (+ loader corner tests C1..C6, `+corners`) |
+| `tb/unit/tb_ca_output_stage.v`, `tb/unit/tb_ca_output_side.v` | Unit tests of the output stage and output side (+ corner tests, `+corners`) |
+| `tb/unit/tb_ca_controller.v` | Unit test of ca_controller (golden window-step sequence, interlock safety and liveness) |
+| `tb/integration/tb_input_path.v` | Stage-1 integration test, run on the frozen stage-1 top in `tb/integration/stage1/` |
+| `tb/integration/tb_output_path.v`, `tb/integration/tb_array_output.v` | Integration tests of the output path and of loader -> array -> output |
+| `tb/integration/tb_conv_accel_corners.v` | Whole-accelerator corner tests (mid-job reset, X checks, long stalls, limits) |
+| `tb/results/unit/`, `tb/results/integration/`, `tb/results/system/` | Logs (and compiled simulations, waveforms) of the team testbenches |
 | **Scripts** (`scripts/`) | |
 | `scripts/check.py` | Kit checking script |
-| `scripts/sim/run_tb_input_side.sh` | Runs the unit test |
-| `scripts/sim/run_tb_input_path.sh` | Runs the integration test |
+| `scripts/sim/run_tb_*.sh` | One runner per testbench; each log ends with `TOTAL: X passed, Y failed` |
+| `scripts/sim/run_tb_conv_accel.sh` | System test: kit testbench on the public tests + the generated suite (`gen_system_tests.py`), and the top-level corner tests |
 | `scripts/sim/run_all_tb.sh` | Runs every team testbench, one PASS / FAIL line each |
 | `scripts/flow/fix_sram_lib.sh` | Writes `config/lib/` from the PDK `.lib` files, changing only the three `max_transition` lines |
 | **Flow** (`config/`) | |
@@ -105,25 +117,19 @@ python3 model/gold.py --help
 
 ```bash
 sh scripts/sim/run_all_tb.sh                    # every team testbench, one PASS / FAIL line each
+sh scripts/sim/run_tb_conv_accel.sh             # whole accelerator: kit tests + generated suite + corners
 sh scripts/sim/run_tb_input_side.sh             # unit test        (options: +seed=<n>  +vcd)
-sh scripts/sim/run_tb_input_path.sh             # integration test (options: +seed=<n>  +vcd)
+sh scripts/sim/run_tb_controller.sh             # unit test of the controller
 ```
 
-Both run the same 91 jobs back to back: every N from 16 to 64, every K from 2 to 16, input gaps,
-port 0 taken by the loader up to 90 % of the time, all-255 then all-0 data. Each log ends with
-`RESULT: PASS` or `RESULT: FAIL`.
+Every runner writes a log in `tb/results/<category>/` that ends with `TOTAL: X passed, Y failed`
+(and `RESULT: PASS` / `RESULT: FAIL`); the exit code is 0 only when nothing failed.  The test IDs
+(`N1..`, `C1..`) and the reason for every corner test are listed at the top of each testbench and in
+`docs/VERIFICATION_REPORT.md`.
 
-| Testbench | Device under test | What it checks |
-|---|---|---|
-| `tb/unit/tb_ca_input_side.v` | `ca_input_side` alone; the testbench plays the controller (accept, run, N, K) and the loader (`p0_busy`) | every SRAM write when the macro samples it (bank, address, byte, value, mask, never while the loader uses port 0), `rows_done`, `kernel_done`, then every pixel and kernel word read back |
-| `tb/integration/tb_input_path.v` | `conv_accel` with the temporary controller, the input side and the SRAM macros inside; jobs requested through the top-level ports like the kit | reset outputs, job control (ready only while idle, one `done` per job after everything is stored), and the stored values read **through the SRAM ports**: random second reads on port 0 (which also make the input side wait), a port-1 sweep of every completed row, every kernel word on AUX port 1 |
-
-The integration test reads through the ports of the blocks not built yet: in `rtl/conv_accel.v`
-their signals are named wires tied to 0 (`loader_port0_read_*`, `loader_port1_read_*`,
-`aux_port1_read_*`), and the testbench drives them with `force`.
-
-The kit testbench (`tb/tb_conv_accel.v`) and the public tests need the whole accelerator: at
-integration stage 1 there are no output words yet, so they fail until the back end is added.
+`tb/integration/tb_input_path.v` checks integration stage 1 (temporary controller, input side and
+SRAMs): it forces the loader wires and expects `done` as soon as the input is stored, so it runs on
+the frozen stage-1 top in `tb/integration/stage1/`, not on `rtl/conv_accel.v`.
 
 ## SRAM Macros
 

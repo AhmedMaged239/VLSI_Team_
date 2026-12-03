@@ -1,0 +1,4 @@
+# c05: 8 jobs (16..23, K=9) -> O mod 8 = 0..7: every partial-tile / byte alignment
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 105  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,9,175,21) (17,9,136,19) (18,9,128,22) (19,9,149,15) (20,9,189,21) (21,9,165,19) (22,9,252,23) (23,9,160,14)
+

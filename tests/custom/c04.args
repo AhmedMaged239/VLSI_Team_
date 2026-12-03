@@ -1,0 +1,4 @@
+# c04: N=63 K=16 -> O=48: odd max N with max K, full tiles
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 104  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (63,16,131,22)
+

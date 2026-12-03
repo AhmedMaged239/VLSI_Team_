@@ -146,6 +146,8 @@ module tb_ca_input_side;
     endtask
 
     // ---------------------------------------------------------------- drivers (falling edges)
+    reg     p0_override_on       = 1'b0;            // ADDED (corner tests): drive p0_busy directly
+    reg  [3:0] p0_override       = 4'd0;
     integer next_word_index      = 0;               // next input word to send
     reg     stream_active        = 1'b0;            // the current job's words are being offered
     reg     word_taken_last_edge = 1'b0;            // a word was transferred at the last rising edge
@@ -170,7 +172,8 @@ module tb_ca_input_side;
         end
         // the loader takes port 0 of each bank at random
         for (driver_bank = 0; driver_bank < 4; driver_bank = driver_bank + 1)
-            loader_uses_port0[driver_bank] = (random_below(100) < port0_busy_percent);
+            loader_uses_port0[driver_bank] = p0_override_on ? p0_override[driver_bank]
+                                                            : (random_below(100) < port0_busy_percent);
     end
 
     // ---------------------------------------------------------------- write monitor (rising edges)
@@ -372,11 +375,15 @@ module tb_ca_input_side;
         run_job(18, 16, 0, 0, 90);
         run_job(64,  2, 0, 0, 90);
 
+        // F: ADDED corner tests (see the end of this file)
+        run_corners;
+
         $display("-----------------------------------------------------------------------------------------");
         $display("jobs: %0d   failed: %0d   errors: %0d   input stall cycles: %0d   cycles a write waited for port 0: %0d",
                  job_number, jobs_failed, error_count, input_stall_cycles, writes_waiting_for_port0);
-        if (error_count == 0) $display("RESULT: PASS");
-        else                  $display("RESULT: FAIL");
+        $display("TOTAL: %0d passed, %0d failed", (job_number - jobs_failed) + corner_pass, jobs_failed + corner_fail);
+        if (error_count == 0 && corner_fail == 0) $display("RESULT: PASS");
+        else                                      $display("RESULT: FAIL");
         $finish;
     end
 
@@ -387,4 +394,156 @@ module tb_ca_input_side;
         $display("RESULT: FAIL");
         $finish;
     end
+    // =================================================================================================
+    // ADDED CORNER TESTS (run after the test plan above).  Every job line above counts as one test in
+    // the TOTAL line; the corner tests below print [PASS]/[FAIL] lines.
+    //   C1  two flushes of ONE stream word into the SAME bank (N=19, stream word 18: row 3, x=15..18
+    //       completes SRAM word 3 AND ends the row -> q0 and q1 both in bank 3) while the loader holds
+    //       port 0 of bank 3 for 20 cycles: in_ready stays 0, no write to bank 3, rows_done does not
+    //       move; after the release q0 is written first, q1 in the next cycle, and rows_done grows by
+    //       exactly 1 at q1 (the RowEnd entry)
+    //   C2  asynchronous reset in the middle of a job while the assembly register and the queue hold
+    //       data: every output is 0 at once; the next job (all-0 data) is stored exactly (a byte left
+    //       from the aborted all-255 job would show up as a wrong pixel)
+    //   C3  back-to-back without reset with a SIZE change: N=64 K=16 all-255, then N=17 K=2 all-0
+    //       (stale cfg_n / kcount / kernel_done / assembly bytes)
+    //   C4  X/Z on every output (in_ready, image and kernel write enables, rows_done, kernel_done, and the
+    //       address / data / mask of every write) in every cycle after reset
+    //   C5  counter limits: N=64 -> rows_done reaches 64 (7 bits, no wrap); K=16 -> 64 kernel words,
+    //       kernel_done at AUX address 63
+    //   C6  the loader holds port 0 of ALL four banks for 50 cycles in the middle of a job: no write, no
+    //       word lost (queue full, in_ready = 0), job completes exactly
+    // =================================================================================================
+    integer corner_pass = 0, corner_fail = 0, x_errors = 0, xb;
+    always @(posedge clk) begin
+        if (rst_n) begin
+            if (^{in_ready, image_write_enable, kernel_write_enable, image_rows_stored, kernel_stored} === 1'bx)
+                x_errors = x_errors + 1;
+            for (xb = 0; xb < 4; xb = xb + 1)
+                if (image_write_enable[xb] === 1'b1 &&
+                    ^{image_write_address[8*xb +: 8], image_write_data[32*xb +: 32],
+                      image_write_mask[4*xb +: 4]} === 1'bx)
+                    x_errors = x_errors + 1;
+            if (kernel_write_enable === 1'b1 && ^{kernel_write_address, kernel_write_data} === 1'bx)
+                x_errors = x_errors + 1;
+        end
+    end
+
+    task corner_report(input [8*8-1:0] id, input [8*100-1:0] desc, input ok, input integer expv, input integer gotv);
+        begin
+            if (ok) begin corner_pass = corner_pass + 1; $display("[PASS] %0s: %0s", id, desc); end
+            else begin
+                corner_fail = corner_fail + 1;
+                $display("[FAIL] %0s: %0s  expected=%0d, got=%0d, cycle=%0d", id, desc, expv, gotv, cycle_count);
+            end
+        end
+    endtask
+
+    // C1 watcher: waits for the double flush into bank 3, holds port 0 of bank 3, checks the order
+    reg        c1_ok;
+    integer    c1_rows0, c1_i, c1_found;
+    reg [46:0] c1_q0, c1_q1;
+    task c1_watch;
+        begin
+            c1_ok = 1'b1; c1_found = 0;
+            while (!c1_found) begin
+                @(posedge clk); #1;
+                if (dut.q0_valid && dut.q1_valid && dut.q0_bank == 2'd3 && dut.q1_bank == 2'd3) c1_found = 1;
+            end
+            c1_q0 = dut.q0; c1_q1 = dut.q1; c1_rows0 = image_rows_stored;
+            if (c1_q0[46] || !c1_q1[46]) c1_ok = 1'b0;          // q0 = full word, q1 = row end
+            p0_override = 4'b1000; p0_override_on = 1'b1;       // applied at the next falling edge
+            for (c1_i = 0; c1_i < 20; c1_i = c1_i + 1) begin
+                @(posedge clk); #1;
+                if (in_ready !== 1'b0 || image_write_enable[3] !== 1'b0 || image_rows_stored != c1_rows0)
+                    c1_ok = 1'b0;
+            end
+            p0_override = 4'b0000;                              // released at the next falling edge
+            @(negedge clk); #1;
+            if (!(image_write_enable[3] && image_write_address[24 +: 8] == c1_q0[9:2] &&
+                  image_write_mask[12 +: 4] == c1_q0[45:42])) c1_ok = 1'b0;      // q0 first
+            @(posedge clk); #1;
+            if (image_rows_stored != c1_rows0) c1_ok = 1'b0;    // q0 is not a row end
+            if (!(image_write_enable[3] && image_write_address[24 +: 8] == c1_q1[9:2] &&
+                  image_write_mask[12 +: 4] == c1_q1[45:42])) c1_ok = 1'b0;      // then q1
+            @(posedge clk); #1;
+            if (image_rows_stored != c1_rows0 + 1) c1_ok = 1'b0; // q1 (RowEnd) counted once
+            p0_override_on = 1'b0;
+        end
+    endtask
+
+    // C6 helper: all four banks busy for 50 cycles, once the job is well under way
+    task c6_starve;
+        begin
+            wait (job_running === 1'b1 && image_rows_stored >= 10);
+            @(negedge clk); p0_override = 4'b1111; p0_override_on = 1'b1;
+            repeat (50) @(negedge clk);
+            p0_override_on = 1'b0;
+        end
+    endtask
+
+    reg     c2_zero;
+    integer errors_before_corner;
+    task run_corners;
+        begin
+            $display("-----------------------------------------------------------------------------------------");
+            $display("added corner tests");
+            // C1
+            errors_before_corner = error_count;
+            fork
+                run_job(19, 2, 0, 0, 0);
+                c1_watch;
+            join
+            corner_report("C1", "N=19: 2 flushes to bank 3, p0_busy[3]=1 for 20 cycles: wait, then q0, q1, rows_done+1",
+                          c1_ok && error_count == errors_before_corner, 1, c1_ok);
+            // C2: reset in the middle of an all-255 job
+            errors_before_corner = error_count;
+            job_number = job_number + 1;
+            make_job(37, 5, 2);
+            image_size_N = 37; kernel_size_K = 5; input_gap_percent = 0; port0_busy_percent = 0;
+            for (c1_i = 0; c1_i < 4096; c1_i = c1_i + 1) pixel_written[c1_i] = 1'b0;
+            for (c1_i = 0; c1_i < 64; c1_i = c1_i + 1)   pixels_written_in_row[c1_i] = 0;
+            kernel_words_written = 0; last_rows_stored = 0;
+            @(posedge clk); job_accept <= 1'b1;
+            @(posedge clk); job_accept <= 1'b0; job_running <= 1'b1;
+                            latched_image_size_N <= 37; kernel_word_count <= kernel_words;
+            next_word_index = 0; stream_active = 1'b1;
+            wait (image_rows_stored >= 5);
+            c1_found = 0;
+            while (!c1_found) begin @(posedge clk); #1 if (dut.assemblyReg_v && dut.q0_valid) c1_found = 1; end
+            @(posedge clk); #3;
+            rst_n = 1'b0; job_running = 1'b0; stream_active = 1'b0;       // async reset between edges
+            #1 c2_zero = (in_ready === 1'b0 && image_write_enable === 4'd0 && kernel_write_enable === 1'b0 &&
+                          image_rows_stored === 7'd0 && kernel_stored === 1'b0);
+            repeat (2) @(negedge clk);
+            #2 rst_n = 1'b1;
+            repeat (2) @(negedge clk);
+            run_job(37, 5, 3, 0, 0);                                      // all-0 job of the same size
+            corner_report("C2", "async reset mid job (assembly reg + queue full): outputs 0 at once, next job exact",
+                          c2_zero && error_count == errors_before_corner, 1, c2_zero);
+            // C3
+            errors_before_corner = error_count;
+            run_job(64, 16, 2, 0, 0);
+            run_job(17,  2, 3, 0, 0);
+            corner_report("C3", "back to back with size change: N=64 K=16 all-255 -> N=17 K=2 all-0",
+                          error_count == errors_before_corner, 0, error_count - errors_before_corner);
+            // C5
+            errors_before_corner = error_count;
+            run_job(64, 16, 0, 10, 10);
+            corner_report("C5", "N=64 K=16: rows_done reaches 64 (no 7-bit wrap), 64 kernel words, kernel_done",
+                          error_count == errors_before_corner && image_rows_stored == 64 && kernel_stored === 1'b1,
+                          64, image_rows_stored);
+            // C6
+            errors_before_corner = error_count;
+            fork
+                run_job(41, 6, 0, 0, 0);
+                c6_starve;
+            join
+            corner_report("C6", "p0_busy on all 4 banks for 50 cycles mid job: no write, no word lost, job exact",
+                          error_count == errors_before_corner, 0, error_count - errors_before_corner);
+            // C4 (whole run)
+            corner_report("C4", "no X/Z on any output, nor on address/data/mask of any write (all cycles)",
+                          x_errors == 0, 0, x_errors);
+        end
+    endtask
 endmodule

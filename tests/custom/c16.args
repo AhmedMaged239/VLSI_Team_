@@ -1,0 +1,4 @@
+# c16: N=64 K=14 -> O=51, 7x7 tiles: all 4 image banks at full depth
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 116  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,14,161,22)
+

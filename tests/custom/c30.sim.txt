@@ -1,0 +1,34 @@
+PERF job 0 cycles 657 compute 480 wait_in 135 wait_out 0 tail 41 out_block 32 in_last 146 tiles 4
+PERF job 1 cycles 553 compute 260 wait_in 223 wait_out 0 tail 69 out_block 21 in_last 222 tiles 1
+PERF job 2 cycles 874 compute 576 wait_in 194 wait_out 0 tail 103 out_block 46 in_last 267 tiles 4
+PERF job 3 cycles 1152 compute 912 wait_in 194 wait_out 0 tail 45 out_block 26 in_last 208 tiles 4
+PERF job 4 cycles 1316 compute 912 wait_in 298 wait_out 0 tail 105 out_block 65 in_last 385 tiles 4
+PERF job 5 cycles 1908 compute 1472 wait_in 366 wait_out 0 tail 69 out_block 32 in_last 427 tiles 4
+PERF job 6 cycles 742 compute 540 wait_in 133 wait_out 0 tail 68 out_block 90 in_last 249 tiles 9
+PERF job 7 cycles 1026 compute 704 wait_in 154 wait_out 6 tail 161 out_block 270 in_last 458 tiles 16
+PERF job 8 cycles 1590 compute 1296 wait_in 230 wait_out 0 tail 63 out_block 75 in_last 358 tiles 9
+PERF job 9 cycles 1592 compute 1176 wait_in 316 wait_out 0 tail 99 out_block 53 in_last 384 tiles 4
+PERF job 10 cycles 1581 compute 1296 wait_in 216 wait_out 0 tail 68 out_block 90 in_last 337 tiles 9
+PERF job 11 cycles 799 compute 576 wait_in 171 wait_out 0 tail 51 out_block 40 in_last 181 tiles 4
+PERF job 12 cycles 1172 compute 912 wait_in 225 wait_out 0 tail 34 out_block 7 in_last 236 tiles 4
+PERF job 13 cycles 1256 compute 750 wait_in 190 wait_out 150 tail 165 out_block 380 in_last 659 tiles 25
+PERF job 14 cycles 664 compute 368 wait_in 248 wait_out 0 tail 47 out_block 6 in_last 247 tiles 1
+PERF job 15 cycles 1827 compute 1472 wait_in 311 wait_out 0 tail 43 out_block 28 in_last 323 tiles 4
+PERF job 16 cycles 2793 compute 2340 wait_in 341 wait_out 0 tail 111 out_block 116 in_last 523 tiles 9
+PERF job 17 cycles 2767 compute 2304 wait_in 306 wait_out 0 tail 156 out_block 247 in_last 670 tiles 16
+PERF job 18 cycles 1297 compute 912 wait_in 287 wait_out 0 tail 97 out_block 52 in_last 378 tiles 4
+PERF job 19 cycles 789 compute 576 wait_in 151 wait_out 0 tail 61 out_block 47 in_last 177 tiles 4
+PERF job 20 cycles 1206 compute 960 wait_in 175 wait_out 0 tail 70 out_block 174 in_last 459 tiles 16
+PERF job 21 cycles 1302 compute 1080 wait_in 172 wait_out 0 tail 49 out_block 73 in_last 272 tiles 9
+PERF job 22 cycles 5789 compute 5280 wait_in 450 wait_out 0 tail 58 out_block 153 in_last 721 tiles 16
+PERF job 23 cycles 1871 compute 1472 wait_in 342 wait_out 0 tail 56 out_block 33 in_last 378 tiles 4
+PERF job 24 cycles 1349 compute 1080 wait_in 211 wait_out 0 tail 57 out_block 72 in_last 352 tiles 9
+PERF job 25 cycles 3146 compute 2720 wait_in 310 wait_out 0 tail 115 out_block 240 in_last 661 tiles 16
+PERF job 26 cycles 1099 compute 450 wait_in 246 wait_out 215 tail 187 out_block 321 in_last 616 tiles 25
+PERF job 27 cycles 3474 compute 2970 wait_in 410 wait_out 0 tail 93 out_block 102 in_last 584 tiles 9
+PERF job 28 cycles 2826 compute 2340 wait_in 348 wait_out 0 tail 137 out_block 162 in_last 585 tiles 9
+PERF job 29 cycles 1281 compute 912 wait_in 275 wait_out 0 tail 93 out_block 50 in_last 341 tiles 4
+PERF job 30 cycles 2730 compute 2450 wait_in 234 wait_out 0 tail 45 out_block 251 in_last 638 tiles 25
+PERF job 31 cycles 538 compute 260 wait_in 224 wait_out 0 tail 53 out_block 10 in_last 222 tiles 1
+[TB] tests/custom/c30: 32 of 32 jobs done, 0 interface errors -> tests/custom/c30.out
+tb/tb_conv_accel.v:278: $finish called at 530525000 (1ps)

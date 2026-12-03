@@ -1,0 +1,4 @@
+# c06: N=33: K=8 (16 kernel words) then K=9 (21 words, 3 pad bytes)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 106  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (33,8,140,20) (33,9,189,21)
+

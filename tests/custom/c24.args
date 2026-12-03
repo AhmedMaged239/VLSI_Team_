@@ -1,0 +1,4 @@
+# c24: start delayed up to 40 cycles between 3 jobs
+# stall_in 30/4  stall_out 30/4  start_delay 40  seed 124  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (19,4,216,19) (32,10,142,21) (21,15,150,22)
+
