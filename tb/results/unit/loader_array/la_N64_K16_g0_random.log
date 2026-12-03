@@ -1,4 +1,0 @@
-WARNING: tb/unit/tb_loader_array.v:147: $readmemh(tb/results/unit/loader_array/la_N64_K16_g0_random.exp): Not enough words in the file for the requested range [0:4095].
-N=64 K=16 gap=0: 49 tiles, 392 exits, 0 errors
-RESULT: PASS
-tb/unit/tb_loader_array.v:169: $finish called at 180965000 (1ps)

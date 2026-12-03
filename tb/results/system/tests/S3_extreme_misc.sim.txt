@@ -1,2 +1,0 @@
-[TB] tb/results/system/tests/S3_extreme_misc: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_misc.out
-tb/tb_conv_accel.v:278: $finish called at 60685000 (1ps)

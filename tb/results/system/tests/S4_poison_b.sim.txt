@@ -1,2 +1,0 @@
-[TB] tb/results/system/tests/S4_poison_b: 2 of 2 jobs done, 0 interface errors -> tb/results/system/tests/S4_poison_b.out
-tb/tb_conv_accel.v:278: $finish called at 370765000 (1ps)

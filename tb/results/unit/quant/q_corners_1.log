@@ -1,3 +1,0 @@
-23528 vectors, 288 (M, s) groups, 0 errors
-RESULT: PASS
-tb/unit/tb_ca_quant.v:78: $finish called at 243995000 (1ps)

@@ -1,2 +1,0 @@
-[TB] tb/results/system/tests/S1_sweep_n_5: 7 of 7 jobs done, 0 interface errors -> tb/results/system/tests/S1_sweep_n_5.out
-tb/tb_conv_accel.v:278: $finish called at 534785000 (1ps)

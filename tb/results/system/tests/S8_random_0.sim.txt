@@ -1,2 +1,0 @@
-[TB] tb/results/system/tests/S8_random_0: 6 of 6 jobs done, 0 interface errors -> tb/results/system/tests/S8_random_0.out
-tb/tb_conv_accel.v:278: $finish called at 260445000 (1ps)

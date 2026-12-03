@@ -1,5 +1,0 @@
-pass 1: 324 words, 324 reads, 5 bands, 661 cycles
-pass 2: 324 words, 324 reads, 5 bands, 638 cycles
-No=36 delay<=40 stall=30% busy=30% seed=1: 0 errors
-RESULT: PASS
-tb/unit/tb_ca_output_side.v:219: $finish called at 13455000 (1ps)

@@ -1,6 +1,0 @@
-WARNING: tb/unit/tb_loader_array.v:145: $readmemh(tb/results/unit/loader_array/la_N23_K5_g1_random.img): Not enough words in the file for the requested range [0:4095].
-WARNING: tb/unit/tb_loader_array.v:146: $readmemh(tb/results/unit/loader_array/la_N23_K5_g1_random.ker): Not enough words in the file for the requested range [0:255].
-WARNING: tb/unit/tb_loader_array.v:147: $readmemh(tb/results/unit/loader_array/la_N23_K5_g1_random.exp): Not enough words in the file for the requested range [0:4095].
-N=23 K=5 gap=1: 9 tiles, 72 exits, 0 errors
-RESULT: PASS
-tb/unit/tb_loader_array.v:169: $finish called at 6125000 (1ps)

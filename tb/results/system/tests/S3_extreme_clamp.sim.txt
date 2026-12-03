@@ -1,2 +1,0 @@
-[TB] tb/results/system/tests/S3_extreme_clamp: 1 of 1 jobs done, 0 interface errors -> tb/results/system/tests/S3_extreme_clamp.out
-tb/tb_conv_accel.v:278: $finish called at 185645000 (1ps)
