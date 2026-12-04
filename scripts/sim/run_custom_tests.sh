@@ -1,17 +1,17 @@
 #!/bin/bash
-# run_custom_tests.sh -- builds (if needed) and runs the 30 custom system tests tests/custom/c01..c30
+# run_custom_tests.sh -- builds (if needed) and runs the custom system tests tests/custom/c01..c100
 #
 # usage (from the repository root):   bash scripts/sim/run_custom_tests.sh [--regen]
 #   --regen   write the tests again with scripts/gen_custom_tests.py (also done when c01.in is missing)
 # Needs: iverilog, vvp, python3, the PDK SRAM models (~/.ciel).
 #
 # Steps: delete old .out files -> compile rtl/files.f + SRAM models + tb/tb_conv_accel.v (-g2005 -Wall)
-#        -> run the 30 tests in parallel (one per CPU core), each with the plusargs of its cXX.args
+#        -> run all the tests in parallel (one per CPU core), each with the plusargs of its cXX.args
 #        -> check every .out against .exp with scripts/check.py
 #        -> tb/results/custom_tests_summary.csv (pass/fail, cycles, cycle buckets, bottleneck).
 # Helpers compiled with the kit testbench (they do not change it): tb/sram_quiet.v (no SRAM messages,
 # much faster) and tb/perf_monitor.v (counts compute / wait / tail cycles of every job).
-# Exit code 0 only when all 30 tests pass.
+# Exit code 0 only when every test passes.  (c01-c30: first set, c31-c100: hard tutor-style set)
 cd "$(dirname "$0")/../.." || exit 1
 DIR=tests/custom
 RES=tb/results
@@ -32,11 +32,11 @@ iverilog -g2005 -Wall -Wno-timescale -s tb_conv_accel -s sram_quiet -s perf_moni
 [ -f "$SIM" ] || { echo "COMPILE FAILED"; exit 1; }
 
 # biggest tests first, so the parallel run ends sooner
-ls -S "$DIR"/c[0-3][0-9].in | sed 's/[.]in$//' | \
+ls -S "$DIR"/c[0-9]*.in | sed 's/[.]in$//' | \
     xargs -P "$(nproc)" -I{} sh -c 'vvp -n "$0" +test="$1" $(grep -v "^#" "$1.args") > "$1.sim.txt" 2>&1' "$SIM" {}
 grep -h '^.TB.' "$DIR"/c*.sim.txt | sort
 
-python3 scripts/check.py $(for i in $(seq -w 1 30); do echo "$DIR/c$i"; done) > "$RES/custom/check.txt" 2>&1
+python3 scripts/check.py $(ls "$DIR"/c[0-9]*.in | sed "s/[.]in$//" | sort -V) > "$RES/custom/check.txt" 2>&1
 grep -v ': PASS' "$RES/custom/check.txt" | grep -v '^tests passed' || true
 python3 scripts/sim/summarize_custom_tests.py "$DIR" "$RES/custom/check.txt" "$RES/custom_tests_summary.csv"
 status=$?

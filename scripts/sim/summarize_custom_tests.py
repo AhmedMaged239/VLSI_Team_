@@ -13,6 +13,7 @@ Bottleneck = the biggest of the four cycle buckets of tb/perf_monitor.v (summed 
   tail      after the last tile: array drain + sending the last band
 """
 import csv
+import glob
 import os
 import re
 import sys
@@ -22,8 +23,9 @@ def main():
     folder, check_file, csv_file = sys.argv[1:4]
     check = open(check_file).read().splitlines()
     rows, n_fail = [], 0
-    for n in range(1, 31):
-        t = f"c{n:02d}"
+    names = sorted((os.path.basename(p)[:-3] for p in glob.glob(os.path.join(folder, "c[0-9]*.in"))),
+                   key=lambda x: int(x[1:]))
+    for t in names:
         base = os.path.join(folder, t)
         hdr = dict()
         with open(base + ".in") as f:
@@ -35,8 +37,8 @@ def main():
         sim = open(base + ".sim.txt").read() if os.path.exists(base + ".sim.txt") else ""
         perf = [dict(zip(m.split()[3::2], map(int, m.split()[4::2])))
                 for m in re.findall(r"^PERF job \d+ .*$", sim, re.M)]
-        jl = [l for l in check if re.match(rf".*{t} job \d+ ", l)]
-        tl = [l for l in check if re.match(rf"^\S*{t}: (PASS|FAIL)", l)]
+        jl = [l for l in check if re.match(rf"(.*/)?{t} job \d+ ", l)]
+        tl = [l for l in check if re.match(rf"(\S*/)?{t}: (PASS|FAIL)", l)]
         ok = bool(tl) and "PASS" in tl[0] and all(": PASS" in l for l in jl) and len(jl) > 0
         n_fail += 0 if ok else 1
         cyc = [int(m) for l in jl for m in re.findall(r"(\d+) cycles", l)]
@@ -79,7 +81,7 @@ def main():
     for r in rows:
         print(f"| {r['test']} | {r['result']} | {r['jobs']} | {r['cycles_total']} | {r['compute_pct']} | "
               f"{r['wait_in_pct']} | {r['wait_out_pct']} | {r['tail_pct']} | {r['bottleneck']} |")
-    print(f"\ncustom tests: {30 - n_fail} passed, {n_fail} failed")
+    print(f"\ncustom tests: {len(rows) - n_fail} passed, {n_fail} failed")
     return 1 if n_fail else 0
 
 
