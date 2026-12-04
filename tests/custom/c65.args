@@ -1,0 +1,4 @@
+# c65: 16 jobs with fully random M and s (many outputs 0 or 255)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 165  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (38,3,223,23) (35,3,46,31) (18,11,135,10) (29,10,120,22) (39,10,176,4) (19,7,43,12) (21,7,248,24) (23,5,95,8) (37,3,124,31) (36,2,72,12) (40,15,219,9) (35,12,128,21) (32,4,195,3) (36,4,4,16) (26,6,206,18) (37,2,54,23)
+

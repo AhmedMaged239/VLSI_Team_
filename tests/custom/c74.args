@@ -1,0 +1,4 @@
+# c74: start delayed up to 5000 cycles
+# stall_in 10/3  stall_out 10/3  start_delay 5000  seed 174  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (19,4,215,19) (26,9,209,21) (16,16,131,22)
+

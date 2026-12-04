@@ -1,0 +1,4 @@
+# c38: K=16 with O = 9, 18, 25 (partial tiles at max K)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 138  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (24,16,242,23) (33,16,249,23) (40,16,129,22)
+

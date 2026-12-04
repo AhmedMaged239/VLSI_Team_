@@ -1,0 +1,4 @@
+# c45: image coded by bank (row+row/4)%4 and byte lane x%4: a wrong bank/lane changes the value
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 145  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,3,176,18) (64,4,147,18)
+

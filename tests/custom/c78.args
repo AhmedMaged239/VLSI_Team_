@@ -1,0 +1,4 @@
+# c78: K=2 max image with in_valid low 80 %: input-bound tiles
+# stall_in 80/8  stall_out 0/1  start_delay 0  seed 178  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,242,17)
+

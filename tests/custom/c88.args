@@ -1,0 +1,4 @@
+# c88: odd O (last word has 1 or 3 bytes) all-255, then all-0: pad bytes and aligner
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 188  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (19,5,255,0) (20,5,1,0) (22,8,255,0) (23,8,1,0) (17,3,255,0) (18,3,1,0) (30,16,255,0) (31,16,1,0) (25,3,255,0) (26,3,1,0) (20,6,255,0) (21,6,1,0)
+

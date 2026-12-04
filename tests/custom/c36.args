@@ -1,0 +1,4 @@
+# c36: O = 8k and 8k+1 (a full tile edge, then one extra column/row)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 136  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (22,15,146,22) (19,11,166,21) (29,14,160,22) (31,15,140,22) (35,12,238,22) (35,11,143,21) (34,3,181,18) (37,5,205,19) (41,2,137,16) (43,3,215,18)
+

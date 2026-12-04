@@ -1,0 +1,4 @@
+# c56: M = 1, 2, 3, 64, 127, 128, 129, 254, 255 at one s, same data
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 156  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (18,3,1,18) (18,3,2,18) (18,3,3,18) (18,3,64,18) (18,3,127,18) (18,3,128,18) (18,3,129,18) (18,3,254,18) (18,3,255,18)
+

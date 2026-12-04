@@ -1,0 +1,4 @@
+# c87: STALE KERNEL: all-255 K=16 kernel, then smaller all-ZERO kernels: output must be 0
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 187  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,1,0) (20,3,1,0) (16,16,1,0) (20,15,1,0)
+

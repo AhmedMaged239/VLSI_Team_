@@ -1,0 +1,4 @@
+# c85: N 64 -> 16 in steps of 6 (row counters / bank addresses restart)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 185  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,4,206,8) (58,2,149,18) (52,4,230,12) (46,4,136,14) (40,4,252,19) (34,4,188,8) (28,3,147,19) (22,4,1,0) (16,4,253,15)
+

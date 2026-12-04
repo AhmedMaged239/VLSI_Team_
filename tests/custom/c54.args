@@ -1,0 +1,4 @@
+# c54: M/s set so the largest output is ~250: every output bit 0..7 is used
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 154  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (36,7,253,20) (42,3,137,17) (27,13,181,21)
+

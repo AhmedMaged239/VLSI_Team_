@@ -1,0 +1,4 @@
+# c82: max output (64,2) <-> min output (16,16) alternating 3 times
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 182  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,131,16) (16,16,243,23) (64,2,219,17) (16,16,237,23) (64,2,205,17) (16,16,128,22)
+

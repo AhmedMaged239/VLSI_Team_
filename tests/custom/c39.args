@@ -1,0 +1,4 @@
+# c39: max N=64 with odd big K = 15 and 13
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 139  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,15,152,22) (64,13,182,22)
+

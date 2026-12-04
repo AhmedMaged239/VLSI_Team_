@@ -1,0 +1,4 @@
+# c34: K=16 with O = 1..8 (N 16..23): every partial size of a single tile
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 134  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,193,23) (17,16,151,17) (18,16,162,24) (19,16,180,12) (20,16,135,22) (21,16,143,22) (22,16,182,17) (23,16,161,24)
+

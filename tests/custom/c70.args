@@ -1,0 +1,4 @@
+# c70: extreme input starvation: 99 %, up to 50 cycles per word
+# stall_in 99/50  stall_out 20/3  start_delay 0  seed 170  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (24,5,168,19)
+

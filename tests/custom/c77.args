@@ -1,0 +1,4 @@
+# c77: K=2 (max output rate, 993 words) with out_ready low 70 %
+# stall_in 0/1  stall_out 70/3  start_delay 0  seed 177  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,133,16)
+

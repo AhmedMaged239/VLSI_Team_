@@ -1,0 +1,4 @@
+# c51: impulses only at the 4 corner pixels (first and LAST input word) of odd N
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 151  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (33,2,1,8) (35,6,1,8) (37,10,1,8) (39,11,1,8)
+

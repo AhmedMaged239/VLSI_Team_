@@ -1,0 +1,10 @@
+PERF job 0 cycles 1358 compute 228 wait_in 607 wait_out 0 tail 522 out_block 477 in_last 605 tiles 1
+PERF job 1 cycles 1092 compute 228 wait_in 645 wait_out 0 tail 218 out_block 172 in_last 643 tiles 1
+PERF job 2 cycles 10398 compute 648 wait_in 1471 wait_out 4902 tail 3376 out_block 9105 in_last 3193 tiles 36
+PERF job 3 cycles 5689 compute 1568 wait_in 877 wait_out 1675 tail 1568 out_block 4222 in_last 1973 tiles 16
+PERF job 4 cycles 2618 compute 1080 wait_in 520 wait_out 488 tail 529 out_block 1615 in_last 872 tiles 9
+PERF job 5 cycles 11257 compute 9200 wait_in 1689 wait_out 0 tail 367 out_block 4623 in_last 3318 tiles 25
+PERF job 6 cycles 16334 compute 11172 wait_in 1850 wait_out 2204 tail 1107 out_block 12098 in_last 5354 tiles 49
+PERF job 7 cycles 8489 compute 2160 wait_in 1009 wait_out 4272 tail 1047 out_block 6828 in_last 2730 tiles 36
+[TB] tests/custom/c91: 8 of 8 jobs done, 0 interface errors -> tests/custom/c91.out
+tb/tb_conv_accel.v:278: $finish called at 573105000 (1ps)
