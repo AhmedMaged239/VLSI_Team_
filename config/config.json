@@ -5,16 +5,28 @@
     "CLOCK_PERIOD": 25,
 
     "FP_SIZING": "absolute",
-    "DIE_AREA": [0, 0, 1800, 1500],
+    "DIE_AREA": [0, 0, 1900, 1700],
     "PL_TARGET_DENSITY_PCT": 50,
+    "FP_MACRO_HORIZONTAL_HALO": 50,
+    "FP_MACRO_VERTICAL_HALO": 60,
+
+    "EXTRA_EXCLUDED_CELLS": ["sky130_fd_sc_hd__clkdlybuf4s*", "sky130_fd_sc_hd__dlygate4sd*", "sky130_fd_sc_hd__dlymetal6s*"],
+    "DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+    "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+    "RUN_POST_GRT_RESIZER_TIMING": true,
+    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.15,
+    "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.10,
+
+    "RUN_ANTENNA_REPAIR": true,
 
     "MACROS": {
         "sky130_sram_1kbyte_1rw1r_32x256_8": {
             "instances": {
-                "g_img[0].u_img": { "location": [60, 60],    "orientation": "N" },
-                "g_img[1].u_img": { "location": [600, 60],   "orientation": "N" },
-                "g_img[2].u_img": { "location": [1140, 60],  "orientation": "N" },
-                "g_img[3].u_img": { "location": [820, 1020], "orientation": "N" }
+                "g_img[0].u_img": { "location": [100, 70],   "orientation": "N" },
+                "g_img[1].u_img": { "location": [680, 70],   "orientation": "N" },
+                "g_img[2].u_img": { "location": [1260, 70],  "orientation": "N" },
+                "g_img[3].u_img": { "location": [900, 1232], "orientation": "N" }
             },
             "gds":   ["pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_1kbyte_1rw1r_32x256_8.gds"],
             "lef":   ["pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_1kbyte_1rw1r_32x256_8.lef"],
@@ -24,7 +36,7 @@
         },
         "sky130_sram_2kbyte_1rw1r_32x512_8": {
             "instances": {
-                "u_aux": { "location": [60, 1020], "orientation": "N" }
+                "u_aux": { "location": [100, 1213], "orientation": "N" }
             },
             "gds":   ["pdk_dir::libs.ref/sky130_sram_macros/gds/sky130_sram_2kbyte_1rw1r_32x512_8.gds"],
             "lef":   ["pdk_dir::libs.ref/sky130_sram_macros/lef/sky130_sram_2kbyte_1rw1r_32x512_8.lef"],
@@ -43,5 +55,12 @@
     "RUN_MAGIC_DRC": true,
     "RUN_KLAYOUT_DRC": true,
     "RUN_LVS": true,
-    "RUN_KLAYOUT_XOR": true
+    "RUN_KLAYOUT_XOR": true,
+
+    "PRIMARY_GDSII_STREAMOUT_TOOL": "klayout",
+    "MAGIC_DRC_USE_GDS": true,
+    "MAGIC_DRC_MAGLEFS": [
+        "pdk_dir::libs.ref/sky130_sram_macros/maglef/sky130_sram_1kbyte_1rw1r_32x256_8.mag",
+        "pdk_dir::libs.ref/sky130_sram_macros/maglef/sky130_sram_2kbyte_1rw1r_32x512_8.mag"
+    ]
 }
