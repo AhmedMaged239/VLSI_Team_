@@ -1,0 +1,11 @@
+tb_ca_output_side: corner tests
+[PASS] C1: No=63: 993 words (10-bit counter), all_sent exactly with word 993, 8 bands
+[PASS] C2: out_ready=0 for 500 cycles at the first word: word held, no byte lost, all exact
+[PASS] C3: async reset with out_valid=1 held: outputs 0 at once; next job exact (aligner clear)
+[PASS] C4: p1_busy=1 for 200 cycles mid job: no read meanwhile, then the job completes exactly
+[PASS] C6: No=1, 2, 3, 5 back to back: zero-padded single word, rows stitched across words
+[PASS] C5: no X/Z on out_data while out_valid=1, nor on rd_addr while rd_en=1
+-----------------------------------------------------------------
+TOTAL: 6 passed, 0 failed
+RESULT: PASS
+tb/unit/tb_ca_output_side.v:185: $finish called at 47015000 (1ps)

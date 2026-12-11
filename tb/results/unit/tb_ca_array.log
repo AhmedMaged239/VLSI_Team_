@@ -1,0 +1,13 @@
+[PASS] C6: result_row_valid 0 during reset and while idle (never X, no exit without a tile)
+[PASS] N1: one K=3 tile: row 7 first, exits 2 cycles apart at s_L+17+2k, exact sums
+[PASS] N2: one K=16 all-255 tile: every PE = 16,646,400
+[PASS] C1: six K=2 tiles back to back (18 cycles apart): drain overlaps next tile
+[PASS] C2: K=2 tiles with 1..6 idle cycles between: every drain phase
+[PASS] C3: X on all lanes and weight while valid = 0: sums exact, never X
+[PASS] C4: async reset mid drain: valid drops at once, no stray exits, next tile exact
+[PASS] C5: all-255 -> all-0 -> all-1 tiles back to back: no stale sum
+[PASS] C7: mixed K=5, K=2, K=7, K=3 tiles back to back
+-----------------------------------------------------------------
+TOTAL: 9 passed, 0 failed
+RESULT: PASS
+tb/unit/tb_ca_array.v:235: $finish called at 16775000 (1ps)

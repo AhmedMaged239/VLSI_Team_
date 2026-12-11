@@ -1,0 +1,5 @@
+pass 1: 200 exits, 390 AUX writes, 5 bands
+pass 2: 200 exits, 390 AUX writes, 5 bands
+No=39 M=255 s=17 gap=17: 25 tiles, 0 errors
+RESULT: PASS
+tb/unit/tb_ca_output_stage.v:213: $finish called at 16645000 (1ps)
