@@ -1,0 +1,4 @@
+# c44: row stripes then column stripes, same kernel: catches a row/column swap
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 144  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (37,6,228,20) (37,6,229,20)
+

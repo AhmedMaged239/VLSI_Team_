@@ -1,0 +1,4 @@
+# c81: same N=21 K=6 ten times with new data and new M/s each time
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 181  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (21,6,225,20) (21,6,217,17) (21,6,249,15) (21,6,146,21) (21,6,134,9) (21,6,235,20) (21,6,217,17) (21,6,251,15) (21,6,147,21) (21,6,147,9)
+

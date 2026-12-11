@@ -1,0 +1,27 @@
+PERF job 0 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 1 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 2 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 3 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 4 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 5 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 6 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 7 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 8 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 9 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 10 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 11 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 12 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 13 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 14 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 15 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 16 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 17 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 18 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 19 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 20 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 21 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 22 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 23 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+PERF job 24 cycles 372 compute 240 wait_in 68 wait_out 0 tail 63 out_block 0 in_last 110 tiles 4
+[TB] tests/custom/c48: 25 of 25 jobs done, 0 interface errors -> tests/custom/c48.out
+tb/tb_conv_accel.v:278: $finish called at 93785000 (1ps)

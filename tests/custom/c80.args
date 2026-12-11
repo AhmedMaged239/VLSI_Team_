@@ -1,0 +1,4 @@
+# c80: out_ready low in bursts of up to 200 cycles (longer than a band)
+# stall_in 0/1  stall_out 30/200  start_delay 0  seed 180  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (40,2,129,16)
+

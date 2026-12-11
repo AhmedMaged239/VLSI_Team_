@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_custom_tests.py - writes the 30 CUSTOM system tests tests/custom/c01 .. c30.
+"""gen_custom_tests.py - writes the CUSTOM system tests tests/custom/c01 .. c100 (c31..c100: gen_hard_tests.py).
 
 usage (from the repository root):   python3 scripts/gen_custom_tests.py [folder]   (default tests/custom)
 
@@ -26,7 +26,7 @@ Tiers: 1 c01-c06 dimensions / tile edges / byte packing
        5 c25-c30 back-to-back poison, state leak, multi-job soaks
 """
 import os
-import random
+import random  # noqa: F401  (also used by gen_hard_tests as G.random)
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -200,22 +200,30 @@ def build(n, rng):
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "tests", "custom")
     os.makedirs(folder, exist_ok=True)
-    for n in range(1, 31):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_hard_tests as H                 # the 70 hard tests c31..c100
+    total = 0
+    for n in range(1, 101):
         rng = random.Random(1000 + n)
-        jobs, sin, sout, delay, desc = build(n, rng)
+        r = build(n, rng) if n <= 30 else H.build_hard(n, rng)
+        jobs, sin, sout, delay, desc = r[:5]
+        seed = r[5] if len(r) > 5 else 100 + n
+        est = sum(H.est_cycles(j["N"], j["K"]) for j in jobs)
+        total += est
         for p, _ in (sin, sout):
             assert p <= 99, f"c{n:02d}: stall probability {p} > 99"
         for j in jobs:
             assert (j["N"], j["K"], j["M"], j["s"]) not in PUBLIC, f"c{n:02d}: public config reused"
         name = os.path.join(folder, f"c{n:02d}")
-        gold.write_test(name, jobs, stall_in=sin, stall_out=sout, start_delay=delay, seed=100 + n)
+        gold.write_test(name, jobs, stall_in=sin, stall_out=sout, start_delay=delay, seed=seed)
         with open(name + ".args", "w", newline="\n") as f:
             f.write(f"# c{n:02d}: {desc}\n")
             f.write(f"# stall_in {sin[0]}/{sin[1]}  stall_out {sout[0]}/{sout[1]}  start_delay {delay}"
-                    f"  seed {100 + n}  (in the .in header: the kit TB has no stall plusargs)\n")
+                    f"  seed {seed}  (in the .in header: the kit TB has no stall plusargs)\n")
             f.write("# jobs: " + " ".join(f"({j['N']},{j['K']},{j['M']},{j['s']})" for j in jobs) + "\n")
             f.write("\n")                      # plusarg line (none needed)
-        print(f"c{n:02d}: {len(jobs):2d} job(s)  {desc}")
+        print(f"c{n:02d}: {len(jobs):2d} job(s)  ~{est:6d} cycles (no stalls)  {desc}")
+    print(f"estimated total: {total} cycles without stalls")
 
 
 if __name__ == "__main__":

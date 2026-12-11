@@ -1,0 +1,4 @@
+# c62: identity: one-hot w=1, M=1, s=0 -> output = the 64x64 image, every pixel checked
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 162  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,1,0) (64,2,1,0)
+

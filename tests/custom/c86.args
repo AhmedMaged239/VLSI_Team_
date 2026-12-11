@@ -1,0 +1,4 @@
+# c86: STALE SRAM: all-255 64x64 job, then a smaller ALL-ZERO image (63, 17, 33, 50): output must be 0
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 186  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,1,0) (63,2,1,0) (64,2,1,0) (17,2,1,0) (64,2,1,0) (33,2,1,0) (64,2,1,0) (50,2,1,0)
+

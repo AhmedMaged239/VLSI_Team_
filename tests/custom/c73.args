@@ -1,0 +1,4 @@
+# c73: start delayed up to 500 cycles (garbage cfg while idle)
+# stall_in 20/2  stall_out 20/2  start_delay 500  seed 173  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (26,9,208,21) (16,9,137,19) (27,9,225,14) (18,9,128,22) (33,4,191,8) (17,2,204,17)
+

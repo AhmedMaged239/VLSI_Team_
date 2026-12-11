@@ -1,0 +1,4 @@
+# c63: acc*M around 2^31 (signed-product trap) and up to 4.24e9, s = 24
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 163  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,255,24) (16,16,255,24) (16,16,255,24) (16,16,255,24) (16,16,255,24) (16,16,255,24) (20,16,255,24)
+

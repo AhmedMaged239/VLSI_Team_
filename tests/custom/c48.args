@@ -1,0 +1,4 @@
+# c48: one-hot kernel at EVERY position of a 5x5 kernel (25 jobs): exact weight-index mapping
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 148  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0) (20,5,1,0)
+

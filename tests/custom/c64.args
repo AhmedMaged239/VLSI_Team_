@@ -1,0 +1,4 @@
+# c64: acc*M + 2^(s-1) > 2^32 for s = 27..31 (and just under for s = 26)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 164  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,255,26) (16,16,254,27) (16,16,253,28) (16,16,255,29) (16,16,254,30) (16,16,253,31)
+

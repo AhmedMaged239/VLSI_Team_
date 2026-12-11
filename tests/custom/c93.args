@@ -1,0 +1,4 @@
+# c93: random grader-style test (8 jobs, random stalls/delay/seed)
+# stall_in 32/9  stall_out 65/11  start_delay 17  seed 99242  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (58,11,171,23) (24,8,202,25) (24,2,160,18) (51,12,138,11) (30,4,251,19) (42,11,158,11) (58,7,184,15) (35,12,212,21)
+

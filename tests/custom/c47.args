@@ -1,0 +1,4 @@
+# c47: diagonal image with anti-diagonal then diagonal kernel: a flipped kernel gives other outputs
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 147  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (48,9,1,0) (48,9,1,0)
+

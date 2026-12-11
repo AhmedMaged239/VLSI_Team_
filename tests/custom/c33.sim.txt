@@ -1,0 +1,17 @@
+PERF job 0 cycles 538 compute 288 wait_in 74 wait_out 73 tail 102 out_block 0 in_last 258 tiles 16
+PERF job 1 cycles 679 compute 480 wait_in 84 wait_out 22 tail 92 out_block 0 in_last 252 tiles 16
+PERF job 2 cycles 857 compute 704 wait_in 93 wait_out 0 tail 59 out_block 0 in_last 256 tiles 16
+PERF job 3 cycles 1131 compute 960 wait_in 104 wait_out 0 tail 66 out_block 0 in_last 263 tiles 16
+PERF job 4 cycles 1414 compute 1248 wait_in 114 wait_out 0 tail 51 out_block 0 in_last 275 tiles 16
+PERF job 5 cycles 1733 compute 1568 wait_in 126 wait_out 0 tail 38 out_block 0 in_last 261 tiles 16
+PERF job 6 cycles 1297 compute 1080 wait_in 137 wait_out 0 tail 79 out_block 0 in_last 267 tiles 9
+PERF job 7 cycles 1549 compute 1296 wait_in 150 wait_out 0 tail 102 out_block 0 in_last 276 tiles 9
+PERF job 8 cycles 1775 compute 1530 wait_in 162 wait_out 0 tail 82 out_block 0 in_last 286 tiles 9
+PERF job 9 cycles 2035 compute 1782 wait_in 176 wait_out 0 tail 76 out_block 0 in_last 279 tiles 9
+PERF job 10 cycles 2293 compute 2052 wait_in 189 wait_out 0 tail 51 out_block 0 in_last 285 tiles 9
+PERF job 11 cycles 2601 compute 2340 wait_in 204 wait_out 0 tail 56 out_block 0 in_last 293 tiles 9
+PERF job 12 cycles 2910 compute 2646 wait_in 218 wait_out 0 tail 45 out_block 0 in_last 301 tiles 9
+PERF job 13 cycles 3241 compute 2970 wait_in 234 wait_out 0 tail 36 out_block 0 in_last 305 tiles 9
+PERF job 14 cycles 1785 compute 1472 wait_in 249 wait_out 0 tail 63 out_block 0 in_last 312 tiles 4
+[TB] tests/custom/c33: 15 of 15 jobs done, 0 interface errors -> tests/custom/c33.out
+tb/tb_conv_accel.v:278: $finish called at 259065000 (1ps)

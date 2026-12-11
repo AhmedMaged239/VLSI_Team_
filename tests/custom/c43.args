@@ -1,0 +1,4 @@
+# c43: unique-pixel image + one-hot kernels at 4 places: output = shifted image
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 143  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (40,11,1,0) (40,11,1,0) (40,11,1,0) (40,11,1,0)
+

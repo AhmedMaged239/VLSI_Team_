@@ -1,0 +1,27 @@
+PERF job 0 cycles 991 compute 750 wait_in 104 wait_out 18 tail 118 out_block 0 in_last 404 tiles 25
+PERF job 1 cycles 711 compute 450 wait_in 117 wait_out 32 tail 111 out_block 0 in_last 486 tiles 25
+PERF job 2 cycles 976 compute 750 wait_in 114 wait_out 0 tail 111 out_block 0 in_last 465 tiles 25
+PERF job 3 cycles 1251 compute 1080 wait_in 114 wait_out 14 tail 42 out_block 0 in_last 476 tiles 36
+PERF job 4 cycles 1258 compute 1080 wait_in 114 wait_out 0 tail 63 out_block 0 in_last 487 tiles 36
+PERF job 5 cycles 864 compute 648 wait_in 110 wait_out 30 tail 75 out_block 0 in_last 581 tiles 36
+PERF job 6 cycles 1175 compute 648 wait_in 110 wait_out 263 tail 153 out_block 0 in_last 583 tiles 36
+PERF job 7 cycles 1072 compute 648 wait_in 110 wait_out 171 tail 142 out_block 0 in_last 605 tiles 36
+PERF job 8 cycles 1235 compute 648 wait_in 110 wait_out 271 tail 205 out_block 0 in_last 611 tiles 36
+PERF job 9 cycles 950 compute 648 wait_in 139 wait_out 35 tail 127 out_block 0 in_last 695 tiles 36
+PERF job 10 cycles 1342 compute 1080 wait_in 134 wait_out 0 tail 127 out_block 0 in_last 653 tiles 36
+PERF job 11 cycles 1680 compute 1470 wait_in 134 wait_out 31 tail 44 out_block 0 in_last 666 tiles 49
+PERF job 12 cycles 1438 compute 882 wait_in 119 wait_out 313 tail 123 out_block 0 in_last 721 tiles 49
+PERF job 13 cycles 1750 compute 1470 wait_in 144 wait_out 39 tail 96 out_block 0 in_last 746 tiles 49
+PERF job 14 cycles 1698 compute 1470 wait_in 144 wait_out 0 tail 83 out_block 0 in_last 759 tiles 49
+PERF job 15 cycles 1415 compute 882 wait_in 128 wait_out 238 tail 166 out_block 0 in_last 833 tiles 49
+PERF job 16 cycles 1769 compute 1470 wait_in 144 wait_out 0 tail 154 out_block 0 in_last 788 tiles 49
+PERF job 17 cycles 1904 compute 1470 wait_in 154 wait_out 81 tail 198 out_block 0 in_last 860 tiles 49
+PERF job 18 cycles 1790 compute 1152 wait_in 137 wait_out 419 tail 81 out_block 0 in_last 927 tiles 64
+PERF job 19 cycles 2148 compute 1920 wait_in 154 wait_out 27 tail 46 out_block 0 in_last 888 tiles 64
+PERF job 20 cycles 2150 compute 1920 wait_in 154 wait_out 0 tail 75 out_block 0 in_last 903 tiles 64
+PERF job 21 cycles 1429 compute 1152 wait_in 146 wait_out 39 tail 91 out_block 0 in_last 1061 tiles 64
+PERF job 22 cycles 2176 compute 1920 wait_in 164 wait_out 0 tail 91 out_block 0 in_last 995 tiles 64
+PERF job 23 cycles 1807 compute 1152 wait_in 146 wait_out 318 tail 190 out_block 0 in_last 1090 tiles 64
+PERF job 24 cycles 2087 compute 1152 wait_in 146 wait_out 515 tail 273 out_block 0 in_last 1091 tiles 64
+[TB] tests/custom/c32: 25 of 25 jobs done, 0 interface errors -> tests/custom/c32.out
+tb/tb_conv_accel.v:278: $finish called at 371445000 (1ps)

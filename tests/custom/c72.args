@@ -1,0 +1,4 @@
+# c72: 90 %, up to 64 cycles, on both sides
+# stall_in 90/64  stall_out 90/64  start_delay 0  seed 172  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (18,3,207,18) (21,6,221,20)
+

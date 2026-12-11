@@ -1,0 +1,4 @@
+# c68: out_ready low 95 % of the time in 1-cycle pieces
+# stall_in 0/1  stall_out 95/1  start_delay 0  seed 168  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (29,9,207,21) (31,3,233,13) (22,8,183,14) (29,9,128,22) (32,8,172,10) (27,5,146,19)
+

@@ -1,0 +1,4 @@
+# c35: N=64 with K 2..9: O = 63..56, the biggest outputs, 64 tiles each
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 135  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (64,2,129,16) (64,3,133,17) (64,4,155,18) (64,5,178,19) (64,6,233,20) (64,7,171,20) (64,8,255,21) (64,9,207,21)
+

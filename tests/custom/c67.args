@@ -1,0 +1,4 @@
+# c67: 50 %/1-cycle stalls on both sides (valid/ready toggling)
+# stall_in 50/1  stall_out 50/1  start_delay 0  seed 167  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,7,158,20) (25,10,213,20) (28,6,229,14) (21,10,208,23) (25,9,233,11) (33,5,157,19)
+

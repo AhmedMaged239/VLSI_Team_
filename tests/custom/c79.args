@@ -1,0 +1,4 @@
+# c79: tiny / big / tiny / wide jobs under 40 %/10 stalls
+# stall_in 40/10  stall_out 40/10  start_delay 0  seed 179  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,2,149,16) (64,9,198,21) (16,16,251,23) (48,2,134,16)
+

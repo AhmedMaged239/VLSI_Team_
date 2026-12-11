@@ -1,0 +1,4 @@
+# c75: 8 jobs, stalls 60/6 and 40/10, seed A
+# stall_in 60/6  stall_out 40/10  start_delay 0  seed 7501  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (19,3,240,8) (16,3,215,13) (18,7,214,22) (20,15,131,22) (25,16,242,23) (18,4,163,20) (23,5,207,21) (18,13,249,24)
+

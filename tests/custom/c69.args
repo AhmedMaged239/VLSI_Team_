@@ -1,0 +1,4 @@
+# c69: in_valid low before 99 % of the words
+# stall_in 99/2  stall_out 0/1  start_delay 0  seed 169  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (40,3,204,18) (23,9,209,21)
+

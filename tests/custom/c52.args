@@ -1,0 +1,4 @@
+# c52: 1 % sparse impulses (most outputs 0), scaled so the max is ~250
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 152  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (50,7,241,17) (43,12,208,16)
+

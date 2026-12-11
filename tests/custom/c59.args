@@ -1,0 +1,4 @@
+# c59: max acc (all 255, K=16), M 200..255, s 25..31: 33-bit sums
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 159  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (16,16,202,25) (17,16,238,25) (18,16,215,29) (19,16,200,28) (20,16,243,30) (21,16,241,31) (22,16,250,31) (23,16,216,25)
+

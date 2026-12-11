@@ -1,0 +1,4 @@
+# c71: extreme receiver stall: 99 %, up to 50 cycles
+# stall_in 10/2  stall_out 99/50  start_delay 0  seed 171  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (20,4,134,18) (16,16,134,22)
+

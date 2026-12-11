@@ -1,0 +1,8 @@
+PERF job 0 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+PERF job 1 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+PERF job 2 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+PERF job 3 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+PERF job 4 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+PERF job 5 cycles 530 compute 368 wait_in 129 wait_out 0 tail 32 out_block 0 in_last 128 tiles 1
+[TB] tests/custom/c64: 6 of 6 jobs done, 0 interface errors -> tests/custom/c64.out
+tb/tb_conv_accel.v:278: $finish called at 32405000 (1ps)

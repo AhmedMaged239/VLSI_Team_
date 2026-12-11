@@ -1,0 +1,4 @@
+# c46: only byte lane 3 (then only lane 0) of each word is non-zero
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 146  (in the .in header: the kit TB has no stall plusargs)
+# jobs: (29,4,151,16) (30,5,129,17)
+
