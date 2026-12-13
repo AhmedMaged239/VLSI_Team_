@@ -1,5 +1,12 @@
 # LibreLane run trees (gigabytes). Copy only runs/<tag>/final/ into final/.
 runs/
+# final/: tool-internal and duplicate views are not submitted (Project FAQ). The main GDS (KLayout)
+# is submitted gzipped as final/gds/conv_accel.gds.gz.
+final/odb/
+final/mag/
+final/mag_gds/
+final/klayout_gds/
+final/gds/conv_accel.gds
 # Icarus artifacts
 *.vvp
 *.vcd
@@ -19,3 +26,17 @@ _project_extracted.txt
 
 /kit
 /osrtl
+
+/rtl_opt
+/rtl_pipe
+/rtl_pipe2
+/scripts/viz
+config/config_opt.json 
+config/config_pipe.json 
+config/config_pipe2.json
+docs/visualizer
+docs/PIPE_V2_OVERLAPPED_JOBS_DESIGN.md
+docs/pipeline_design.md
+docs/PPA_OPTIMISATION_MAIN.md
+docs/TWO_CHAIN_MAIN_DESIGN_EXPLAINED.md
+/verif_pipe
