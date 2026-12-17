@@ -16,6 +16,7 @@ CMPG307 VLSI course project, Fall 2026. Convolution accelerator built around an 
 | Process / flow | sky130A, `sky130_fd_sc_hd`, LibreLane 3.0.14, typical corner |
 | Clock | `CLOCK_PERIOD` 25 ns; effective 19.645 ns **[run: team_bb2]** |
 | Reference workload | 20,767 cycles (N=64/K=3: 2,257; N=64/K=16: 18,510) |
+| Overlapped version (bonus) | 11,487 batch cycles, 0.2905 ms, 1.986 mm², 29.08 mW: see section 9 |
 
 ```
  in_data ──► ca_input_side ──► IMG0..3 (port 0 writes)       kernel ──► AUX (port 0 writes)
@@ -163,7 +164,7 @@ All checks run: Magic DRC, KLayout DRC, LVS, antenna, XOR.
 - "cell … placed on top of itself" (duplicate contacts in the vendor GDS);
 - `[EST] Missing route to pin` from the post-global-route resizer steps (detailed routing completes every route; disconnected pins = 0).
 
-**Open (not a named check):** max slew / cap / fanout reports of 1,893 / 231 / 171 **[run: team_bb2]**, mostly the SRAM `dout` pins (vendor `max_capacitance` 0.0276 pF), long buffered nets and antenna diodes counted as fanout. See section 9.
+**Open (not a named check):** max slew / cap / fanout reports of 1,893 / 231 / 171 **[run: team_bb2]**, mostly the SRAM `dout` pins (vendor `max_capacitance` 0.0276 pF), long buffered nets and antenna diodes counted as fanout.
 
 ---
 
@@ -209,5 +210,58 @@ The shipped SRAM `.lib` files give `addr0`, `addr1` and `wmask0` a max_transitio
 - **Generated suite:** 150 system jobs + 16 top-level corner tests (`scripts/sim/run_tb_conv_accel.sh`); see `docs/VERIFICATION_REPORT.md`.
 - **Cycle trace:** `scripts/viz/` records one job from the RTL simulation and self-checks every pixel, weight, MAC, array exit, quantised write and output word against the data and the gold model (3,997 checks, 0 failures for N=16, K=3).
 - **Gate-level simulation** of the submitted netlist (`final/nl/conv_accel.nl.v`, run `team_bb2`): **6 of 6 public tests pass**, with the kit testbench, the PDK cell models (functional, unit delay) and the PDK SRAM models. Cycle counts are identical to the RTL (p6 = 2,257 + 18,510). Run with `sh tb/run_gls.sh`; results in `tb/results/gls/check.txt`.
+
+---
+
+## 9. Overlapped version (bonus)
+
+The overlapped-jobs version is described in full in its own document, **`docs/design_overlapped.md`**: architecture, code, flip-flops, macros, flow configuration, run history, checks and waivers, slew/cap list, PPA and verification. This section holds what the bonus rule asks of this shared document: the overlapped version's area, power and batch total cycles beside the base design's (9.2).
+
+Same top module `conv_accel`, same ports, same testbench, tests, `config/lib/` and this document. Files with the `_overlapped` suffix:
+
+| Item | Path |
+|---|---|
+| RTL file list | `rtl/files_overlapped.f`: `rtl/overlapped/*.v` (8 files) + the shared `rtl/ca_quant.v` |
+| Flow config | `config/config_overlapped.json` |
+| Submitted run | `final_overlapped/` (run `ovl_full`, same file rules as `final/`) |
+
+The overlapped RTL lives in `rtl/overlapped/` and not flat in `rtl/`, because the base config reads `dir::../rtl/*.v`. Compile: `iverilog -g2005 -s tb_conv_accel -o sim.vvp -c rtl/files_overlapped.f tb/tb_conv_accel.v $MACROS`.
+
+### 9.1 What changes against the base design (summary)
+
+| Feature | Base (sections 1–8) | Overlapped |
+|---|---|---|
+| Jobs in flight | one; `ready` only in IDLE | **two**: `ready` rises as soon as the input side has taken the previous job's last word; the next job's kernel and image load while the older job computes and sends |
+| Pixel chains | one | **two (A/B)**; consecutive kernel rows alternate chains, so the next row enters while the previous one is still travelling |
+| Cycles per tile | K·(K+7) | K·P, P = max(K, ceil((K+7)/2)) rounded up to even (K=3: 18 instead of 30; K=16: 256 instead of 368) |
+| Tile kinds | normal | normal, **pk** (last band is one output row: one tile computes the whole row), **short** (last tile of a band stops each stream after max(8, K+c−1) positions), **cm** (one transposed tile computes the single leftover column of all bands) |
+| Memory | 4 × 1 KB image + 2 KB AUX, 6 KB | 4 × 1 KB image + **2 KB AUX_OUT + 1 KB AUX_KERNEL**, **7 KB** of 8 KB; every AUX port has one user (no arbitration) |
+| Image bank | `(y + (y>>2)) & 3` | `(y + 2·(y>>2)) mod 4` (rows y, y+1, y+4 in different banks) |
+
+Second pixel chain: **+9 flip-flops per PE, 576 in the array** (Yosys total 6,741 against 5,587). The PEs stay identical and neighbour-only. Flow: one uninterrupted run `ovl_full`, all checks clean (Magic DRC 0, KLayout DRC 0, LVS match, XOR 0, antenna 0, setup/hold 0 at all three tt corners); details in `docs/design_overlapped.md` sections 7–8.
+
+### 9.2 PPA beside the base design
+
+Typical corner `nom_tt_025C_1v80`. Cycles are the **batch total** of the reference workload (N=64/K=3, then N=64/K=16, `tests/public/p6`), from RTL simulation, identical in GLS.
+
+| Quantity | Base [team_bb2] | Overlapped [ovl_full] | Change |
+|---|---|---|---|
+| `CLOCK_PERIOD` | 25 ns | 27 ns | |
+| Worst setup slack | +5.355 ns | +1.708 ns | |
+| **Clock period** | **19.645 ns** (50.9 MHz) | **25.292 ns** (39.5 MHz) | +28.7 % |
+| **Batch cycles** | **20,767** (2,257 + 18,510, one job at a time) | **11,487** (job 1: 1,776, job 2: 10,314, 603 overlapped) | −44.7 % |
+| **Time** | **0.408 ms** | **0.2905 ms** | **1.40x faster** |
+| Std-cell area | 0.6145 mm² | 0.7474 mm² | |
+| Macro area | 1.0474 mm² (6 KB) | 1.2381 mm² (7 KB) | |
+| **Area** | **1.662 mm²** | **1.986 mm²** | +19.5 % |
+| **Power** | **33.24 mW** | **29.08 mW** (internal 23.58, switching 5.42, leakage 0.07) | −12.5 % |
+| **Energy** | **13.56 µJ** | **8.45 µJ** | **−37.7 %** |
+| Sequential cells | 4,961 | 6,069 | |
+
+**Critical path (overlapped):** controller register `step_column_tile` → combinational logic → output port `in_ready`. The arrival is 19.64 ns, plus the 5.4 ns output delay of the generic SDC. The next path, register → SRAM `g_img[3]` input, has a slack of 4.71 ns.
+
+**Why the trade pays off:** fewer cycles (two chains + overlapped jobs + pk/short/cm tiles) outweigh the longer period. Power is lower mainly because the clock is slower (39.5 against 50.9 MHz), and the area grows by the AUX_KERNEL macro, the second chain and the larger loader and controller.
+
+**Verification (overlapped):** 6 of 6 public tests pass in RTL (kit command, `-c rtl/files_overlapped.f`, Icarus 12.0) and in gate-level simulation of `final_overlapped/nl/conv_accel.nl.v`, with identical cycle counts; see `docs/design_overlapped.md` section 10.
 
 ---

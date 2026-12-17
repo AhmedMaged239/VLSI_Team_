@@ -7,6 +7,13 @@ final/mag/
 final/mag_gds/
 final/klayout_gds/
 final/gds/conv_accel.gds
+# Same rules for the overlapped (bonus) version.
+final_overlapped/odb/
+final_overlapped/mag/
+final_overlapped/mag_gds/
+final_overlapped/klayout_gds/
+final_overlapped/gds/conv_accel.gds
+final_overlapped/def/conv_accel.def
 # Icarus artifacts
 *.vvp
 *.vcd
@@ -40,3 +47,9 @@ docs/pipeline_design.md
 docs/PPA_OPTIMISATION_MAIN.md
 docs/TWO_CHAIN_MAIN_DESIGN_EXPLAINED.md
 /verif_pipe
+/rtl_pipe2_nopipe
+/docs/PIPE2_DESIGN_SIMPLE.md
+/docs/PIPE2_REMOVED_NON_TWO_CHAIN_CHANGES.txt
+# Working copy of the overlapped version; the submitted files are rtl/overlapped/,
+# rtl/files_overlapped.f, config/config_overlapped.json and final_overlapped/.
+/pipe2_dual_aux/

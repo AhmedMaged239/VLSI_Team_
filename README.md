@@ -26,9 +26,14 @@ testbenches and scripts are grouped by category:
 | `rtl/ca_pe.v`, `rtl/ca_array.v` | Processing element and the 8x8 output-stationary systolic array with the downward drain |
 | `rtl/ca_quant.v`, `rtl/ca_output_stage.v` | Rescaling unit (2-stage) and the output stage (4 quantisers, packed AUX band writes) |
 | `rtl/ca_output_side.v` | Output side: AUX bands -> row-major output stream (valid/ready) |
+| `rtl/files.f` | File list of the base design (kit RTL command) |
+| **RTL, overlapped version (bonus)** | |
+| `rtl/files_overlapped.f` | File list of the overlapped version: `rtl/overlapped/*.v` + the shared `rtl/ca_quant.v` |
+| `rtl/overlapped/` | The 8 overlapped-version blocks (same names as the base blocks): two job slots, two pixel chains, AUX_OUT + AUX_KERNEL |
 | **Testbenches** (`tb/`) | |
 | `tb/tb_conv_accel.v` | Kit testbench (full accelerator) |
 | `tb/sram_quiet.v` | Simulation helper: turns off the SRAM models' per-access messages in the kit testbench (faster runs) |
+| `tb/sram_quiet_overlapped.v` | The same helper for the 6 macro instances of the overlapped version |
 | `tb/unit/tb_ca_input_side.v` | Unit test: the input side alone, SRAM macro models inside the testbench (+ corner tests C1..C6) |
 | `tb/unit/tb_ca_quant.v` | Unit test of ca_quant (+ corner tests C1..C6, `+corners`) |
 | `tb/unit/tb_ca_pe.v`, `tb/unit/tb_ca_array.v` | Unit tests of ca_pe and ca_array (directed, golden model inside) |
@@ -47,10 +52,18 @@ testbenches and scripts are grouped by category:
 | `scripts/flow/fix_sram_lib.sh` | Writes `config/lib/` from the PDK `.lib` files, changing only the three `max_transition` lines |
 | **Flow** (`config/`) | |
 | `config/config.json` | LibreLane configuration of the run: top, clock, floorplan, SRAM macros, power hookup, corners |
-| `config/lib/` | Fixed copies of the SRAM `.lib` files (`max_transition` fix, see SRAM Macros below) |
+| `config/config_overlapped.json` | LibreLane configuration of the overlapped version |
+| `config/lib/` | Fixed copies of the SRAM `.lib` files (`max_transition` fix, see SRAM Macros below); shared by both versions |
+| **Results and documents** | |
+| `final/` | Submitted run of the base design (`team_bb2`), FAQ file rules |
+| `final_overlapped/` | Submitted run of the overlapped version (`ovl_full`), same rules |
+| `docs/design.md` | Design document of the base design; section 9 puts the overlapped PPA beside it |
+| `docs/design_overlapped.md` | Design document of the overlapped version |
+| `docs/VERIFICATION_REPORT.md` | Team test plan and results |
 
-The kit files are copied into the team repository with the same paths. Every command below
-is run from the repository root, on the course machine (Course Guide: Tool Setup).
+The kit files are copied into the team repository with the same paths. Your own tests go in
+`tests/` (for example `tests/mine/`) or in `tb/`; both are accepted. Every command below is run
+from the repository root, on the course machine (Course Guide: Tool Setup).
 
 ## Paths
 
@@ -59,6 +72,10 @@ PDK=$(ls -d ~/.ciel/ciel/sky130/versions/*/sky130A | head -1)
 MACROS="$PDK/libs.ref/sky130_sram_macros/verilog/*.v"       # SRAM macro models
 CELLS="$PDK/libs.ref/sky130_fd_sc_hd/verilog"                # standard-cell models
 ```
+
+Simulator: Icarus Verilog 12.0 (`/usr/bin/iverilog`), the version used for grading. Run it outside
+the LibreLane nix-shell: Icarus 13 inside the nix-shell fails on the SRAM models. `iverilog -V`
+prints the version.
 
 ## RTL Simulation
 
@@ -133,8 +150,10 @@ the frozen stage-1 top in `tb/integration/stage1/`, not on `rtl/conv_accel.v`.
 
 ## SRAM Macros
 
-Five PDK macros, 6 KB of the 8 KB limit (handout, Memory). The instance names are those of the
-top module and must match `config/config.json`.
+Base design: five PDK macros, 6 KB of the 8 KB limit (handout, Memory). The instance names are
+those of the top module and must match `config/config.json`. The overlapped version uses six
+(7 KB): the same four image banks, `u_aux_out` (2 KB) and `u_aux_kernel` (1 KB), see
+`docs/design_overlapped.md` section 2.6.
 
 | Instance | Macro | Words x bits | Size (µm) | Holds |
 |---|---|---|---|---|
@@ -164,22 +183,34 @@ top module and must match `config/config.json`.
 | Setting | Value | Why |
 |---|---|---|
 | `VERILOG_FILES` | `dir::../rtl/*.v` | every file in `rtl/`; keep only design RTL there (no models, no testbenches) |
-| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 25 ns | first value; swept later for PPA |
-| `FP_SIZING`, `DIE_AREA` | absolute, 1800 x 1500 µm | room for the 5 macros (1.05 mm²) and the logic; die area is not part of the PPA area |
+| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 25 ns | signed off with +5.355 ns slack: effective period 19.645 ns (run `team_bb2`) |
+| `FP_SIZING`, `DIE_AREA` | absolute, 1900 x 1700 µm | room for the 5 macros (1.05 mm²) and the logic; die area is not part of the PPA area |
+| `FP_MACRO_HORIZONTAL_HALO` / `VERTICAL_HALO` | 50 / 60 µm | keeps cells and routing away from the macro edges |
+| `DESIGN_REPAIR_MAX_WIRE_LENGTH`, `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` | 400 µm | long wires are buffered: fewer antenna violations |
+| `RUN_ANTENNA_REPAIR`, `RUN_POST_GRT_DESIGN_REPAIR`, `RUN_POST_GRT_RESIZER_TIMING` | true | antenna 0 and timing repair on the routed parasitics |
+| `EXTRA_EXCLUDED_CELLS` | `clkdlybuf4s*`, `dlygate4sd*`, `dlymetal6s*` | no delay cells for hold repair |
 | `PL_TARGET_DENSITY_PCT` | 50 | the default (about 71 % here) packed the cells so tightly that global routing overflowed on met1/met2; the cells need only 41 % of the free area |
 | `MACROS` | LEF, GDS, Verilog header (`vh`, black box for synthesis) and SPICE from the PDK; `.lib` from `config/lib/` | handout, Paths and Versions |
-| macro placement | IMG0..2 along the bottom (y = 60), AUX and IMG3 along the top (y = 1020), logic in the band between | every macro has free space on both pin sides |
+| macro placement | IMG0..2 along the bottom at (100,70), (680,70), (1260,70); AUX at (100,1213) and IMG3 at (900,1232) along the top; logic in the band between | every macro has free space on both pin sides |
 | `PDN_MACRO_CONNECTIONS` | `vccd1`/`vssd1` of every macro to `VPWR`/`VGND` | macro power pins are connected by the flow, not in the RTL |
 | `STA_CORNERS` | the three `tt_025C_1v80` corners | timing is judged at the typical corner; the macros have typical `.lib` files only |
 | `RUN_MAGIC_DRC`, `RUN_KLAYOUT_DRC`, `RUN_LVS`, `RUN_KLAYOUT_XOR` | true | every check runs |
+| `PRIMARY_GDSII_STREAMOUT_TOOL` | `klayout` | the submitted GDS |
+| `MAGIC_DRC_USE_GDS`, `MAGIC_DRC_MAGLEFS` | true, the SRAM `maglef` views | Magic checks the vendor SRAMs through abstract views (waiver W1 in `docs/design.md`); KLayout DRC checks the full GDS |
+
+No SDC file and no SDC key is set; the flow's generic SDC is used. The overlapped version's
+settings are in `docs/design_overlapped.md` section 5.
 
 ```bash
 # inside the LibreLane environment (Course Guide: Tool Setup), from the repository root
-librelane --pdk-root ~/.ciel config/config.json
-cp -r config/runs/<tag>/final final          # the submitted run's final/ folder
+librelane --pdk-root ~/.ciel config/config.json                        # base design
+librelane --pdk-root ~/.ciel config/config_overlapped.json             # overlapped version
+cp -r config/runs/<tag>/final final          # the submitted run's final/ folder (final_overlapped/ for the bonus)
 ```
 
-The run tree `config/runs/` is not committed (only `final/`).
+The run tree `config/runs/` is not committed. In `final/` and `final_overlapped/`, `odb/`, `mag/`,
+`mag_gds/` and `klayout_gds/` are left out (Project FAQ), and the GDS is submitted gzipped as
+`gds/conv_accel.gds.gz` (`gzip -n --best`); any other file above 100 MB is gzipped too.
 
 ## Testbench Behaviour
 
@@ -191,4 +222,35 @@ The run tree `config/runs/` is not committed (only `final/`).
 - Interface errors written to `<test>.out`: outputs not 0 during reset, `out_valid` lowered or
   `out_data` changed before the transfer, `done` before the last word or longer than one
   cycle, words or `done` with no job running.
-- A test stops after 1,000,000 cycles without any activity; its unfinished jobs fail.
+- A test stops after 1,000,000 cycles without any activity, or after 1,000 interface errors; its
+  unfinished jobs fail.
+
+## Overlapped Version (Bonus)
+
+The overlapped-jobs version sits beside the base design, in the same repository and branch, with
+the suffix `_overlapped`: `rtl/files_overlapped.f`, `config/config_overlapped.json` and
+`final_overlapped/`.
+
+Both versions keep the top module `conv_accel` with the same ports, so the commands above run it
+with `-c rtl/files_overlapped.f` and `final_overlapped/nl/conv_accel.nl.v`:
+
+```bash
+iverilog -g2005 -s tb_conv_accel -o sim.vvp -c rtl/files_overlapped.f tb/tb_conv_accel.v $MACROS
+iverilog -g2012 -DFUNCTIONAL -DUNIT_DELAY=#1 -s tb_conv_accel -o gls.vvp \
+  tb/tb_conv_accel.v final_overlapped/nl/conv_accel.nl.v \
+  $CELLS/primitives.v $CELLS/sky130_fd_sc_hd.v $MACROS
+```
+
+Team notes for this version:
+
+- RTL: `rtl/overlapped/` (8 files) + the shared `rtl/ca_quant.v`. These files are kept out of the
+  `rtl/` top level because the base flow reads `rtl/*.v`.
+- Two jobs in flight (the next job is accepted once the previous job's input is stored), two pixel
+  chains A/B in the array (+9 flip-flops per PE, 576 in total), 6 SRAM macros (7 KB): 4 x 1 KB image,
+  2 KB `u_aux_out`, 1 KB `u_aux_kernel`.
+- Flow: `librelane --pdk-root ~/.ciel --run-tag ovl_full config/config_overlapped.json`
+  (`CLOCK_PERIOD` 27 ns, die 2400 x 2200 µm); `final_overlapped/` comes from run `ovl_full`, all
+  checks clean.
+- Reference workload (`tests/public/p6`): 11,487 batch cycles against 20,767 for the base design;
+  1.986 mm², 29.08 mW. Full description: `docs/design_overlapped.md`; side-by-side PPA:
+  `docs/design.md` section 9.
