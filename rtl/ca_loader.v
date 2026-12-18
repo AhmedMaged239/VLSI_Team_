@@ -1,51 +1,66 @@
 // =====================================================================================================
-// ca_loader.v  --  Array Feeder: window steps -> 8 skewed pixel lanes + 1 weight stream
+// ca_loader.v  --  Array Feeder: window steps -> 2 x 8 skewed pixel lanes + 1 weight stream
 // -----------------------------------------------------------------------------------------------------
-// The controller sends ONE descriptor (a "window step") per cycle, describing what lane 0 needs now:
-//      pixel I[step_image_row][step_image_col]  and, if step_uses_weight, weight W[step_weight_index].
-// Instead of 8 separate skew shift registers, the whole descriptor is delayed through a chain:
-//      stage 0 = the step now, stage k = the step k cycles old (registered, stages 1..7)
-//      lane r      works on stage r  : row = step_image_row + r, column = step_image_col
-//      weight path works on stage 7  : lane 0's pixel v and weight u = v meet 7 hops later
+// TWO PIXEL CHAINS.  The controller sends ONE step per cycle with three fields (lane-0 timing):
+//      stream A : pixel I[a_row][a_col] for chain A (a_valid, a_packed)
+//      stream B : pixel I[b_row][b_col] for chain B (b_valid, b_packed)
+//      weight   : W[w_index] with its first / last bits and the chain its pixel is on (w_chain)
+// One "stream" is one kernel row of one tile; streams alternate between the chains, so two kernel rows
+// can be in the array at once.  At most one stream carries a weight in a cycle (controller rule I1).
 //
-// CYCLE TIMING of one descriptor that arrives in cycle t (SRAM read data is valid ONE cycle only):
+// The whole step is delayed through a chain: stage 0 = the step now, stage k = the step k cycles old
+// (registered, stages 1..7).
+//      chain A lane r (requester r)     works on stage r, field A : row = a_row + r, column = a_col
+//      chain B lane r (requester 8 + r) works on stage r, field B : row = b_row + r, column = b_col
+//      weight path works on stage 7     : lane 0's pixel v and weight u = v meet 7 hops later
+// Both chains use exactly the timing of the one-chain design, so the pixel / weight alignment of every
+// stream is unchanged: PE(r, c) multiplies W[i][u] with I[R0+r+i][C0+c+u] on the stream's chain.
+//
+// CYCLE TIMING of a step that arrives in cycle t (SRAM read data is valid ONE cycle only):
 //      cycle t + r      lane r : decide the read, present (bank, address) to the SRAM      (comb from stage r)
-//      cycle t + r + 1  lane r : the word is on the SRAM output; select byte (x & 3); pixels_to_array[r]
+//      cycle t + r + 1  lane r : the word is on the SRAM output; select byte (x & 3); pixel to the array
 //      cycle t + 7      weight : read AUX word (k >> 2) when k & 3 == 0                    (comb from stage 7)
-//      cycle t + 8      weight : select byte (k & 3); weight_to_array / valid / first / last
-//   Pixels and weight are consumed by the array registers at the edge that ends those cycles.
-//   Consequence (checked against the Python model): PE(r, c) multiplies W[i][u] with I[R0+r+i][C0+c+u].
+//      cycle t + 8      weight : select byte (k & 3); weight_to_array / valid / first / last / chain
 //
-// PIXEL LANE r (pixel (y, x) = (step_image_row + r, step_image_col)):
-//   * outside the image (y >= N or x >= N) or step not valid: no read, the lane sends 0 (such pixels
+// PIXEL LANE (pixel (y, x)):
+//   * outside the image (y >= N or x >= N) or field not valid: no read, the lane sends 0 (such pixels
 //     only feed output pixels that are discarded)
 //   * x & 3 == 0: a new 32-bit word is needed: read it.  The word is kept in a 32-bit lane register
 //     for the next 3 pixels, so only one read per 4 pixels.  Windows start word-aligned (C0 % 8 == 0).
-//   * bank = (y + (y >> 2)) & 3, word address = {y[5:2], x[5:2]}, byte = x & 3 (same map as the input side)
+//   * bank = (y + 2*(y >> 2)) & 3, word address = {y[5:2], x[5:2]}, byte = x & 3 (same map as the input side)
+//   * PACKED field (C2, the one-row last band): every lane reads the SAME image row y = row and lane r
+//     reads column x = col + 8r, so array row r computes output columns 8r .. 8r+7 of that row.
 //
-// BANK PORT ALLOCATION: up to 8 lanes may want a word in the same cycle.  With the swizzled bank map
-//   at most 2 lanes hit one bank (checked for every N, K and tile gap with the Python model, and by the
-//   simulation-only check at the end of this file).  Lowest lane -> port 1, next lane -> port 0.
-//   loader_port0_read_enable is also the input side's p0_busy: it makes the input side wait.
+// BANK PORT ALLOCATION: up to 16 lanes may want a word in the same cycle.  The bank map together with the
+//   controller's stream-gap rule (I7) keeps it at <= 2 lanes per bank (exhaustive count over every N, K,
+//   tile shape and allowed gap; and the simulation-only check at the end of this file).
+//   Lowest requester -> port 1, next requester -> port 0, as log-depth one-hot logic (not a counting
+//   loop): loader_port0_read_enable is also the input side's p0_busy, which reaches in_ready.
 //
 // WEIGHT FETCHER: the weight index runs 0 .. K*K-1 across the kernel rows of a tile and restarts at 0
 //   for the next tile, so a new AUX word is needed exactly when k & 3 == 0; other bytes come from the
 //   32-bit weight word register.  weight_read_* must win AUX port 1 over the output side (the array
 //   cannot pause); in conv_accel: aux_port1_read_enable = weight_read_enable | (output-side read).
 //
-// Flip-flops: chain 7 x 26 = 182, lanes 8 x (32 word + 7 control) = 312, weight 32 + 6 = 38.
+// Flip-flops: chain 7 x 44 = 308, lanes 16 x (32 word + 7 control) = 624, weight 32 + 7 = 39.
 // =====================================================================================================
 module ca_loader (
     input  wire         clk,
     input  wire         rst_n,
-    // ---- window step from the controller (one per cycle)
-    input  wire         step_valid,
-    input  wire [6:0]   step_image_row,        // R0 + i       (row for lane 0)
-    input  wire [6:0]   step_image_col,        // C0 + v       (column for every lane)
-    input  wire         step_uses_weight,      // v < K
-    input  wire [7:0]   step_weight_index,     // i*K + v      (running count, 0 .. K*K-1)
-    input  wire         step_first,            // first MAC of the tile
-    input  wire         step_last,             // last MAC of the tile
+    // ---- step from the controller (one per cycle)
+    input  wire         a_valid,               // chain A stream
+    input  wire [6:0]   a_row,                 //   R0 + i (row for lane 0)
+    input  wire [6:0]   a_col,                 //   C0 + v (column for every lane)
+    input  wire         a_packed,              //   C2: lane r reads row + 0, column + 8r
+    input  wire         b_valid,               // chain B stream
+    input  wire [6:0]   b_row,
+    input  wire [6:0]   b_col,
+    input  wire         b_packed,
+    input  wire         w_valid,               // a weight this cycle
+    input  wire [7:0]   w_index,               //   i*K + v (running count, 0 .. K*K-1)
+    input  wire         w_first,               //   first MAC of the tile
+    input  wire         w_last,                //   last MAC of the tile
+    input  wire         w_chain,               //   0: chain A, 1: chain B
     input  wire [6:0]   latched_image_size_N,  // N of the current job
     // ---- image banks IMG0..3: read requests (bank b at [8b +: 8] / [b]), data back one cycle later
     output reg  [3:0]   loader_port1_read_enable,
@@ -63,79 +78,101 @@ module ca_loader (
     output wire         weight_valid,
     output wire         weight_first,
     output wire         weight_last,
-    output wire [63:0]  pixels_to_array             // lane r at bits 8r+7 .. 8r
+    output wire         weight_chain,
+    output wire [63:0]  pixels_to_array,            // chain A, lane r at bits 8r+7 .. 8r
+    output wire [63:0]  pixels_b_to_array           // chain B, lane r at bits 8r+7 .. 8r
 );
-    // ================================================================ descriptor delay chain
-    // descriptor = {valid, row[6:0], col[6:0], uses_weight, weight_index[7:0], first, last}  (26 bits)
-    //               [25]   [24:18]  [17:11]    [10]         [9:2]               [1]    [0]
-    wire [25:0]  step_pack = {step_valid, step_image_row, step_image_col, step_uses_weight,
-                              step_weight_index, step_first, step_last};
-    reg  [181:0] chain_q;                           // stages 1..7: stage k at [26(k-1) +: 26]
-    wire [207:0] stage_w = {chain_q, step_pack};    // stage k at [26k +: 26], stage 0 = step now
+    // ================================================================ step delay chain
+    // step = {stream A [43:28], stream B [27:12], weight [11:0]}                           (44 bits)
+    //   stream field (16 bits) = {packed [15], valid [14], row [13:7], col [6:0]}
+    //   weight field (12 bits) = {valid [11], index [10:3], first [2], last [1], chain [0]}
+    wire [43:0]  step_pack = {a_packed, a_valid, a_row, a_col,
+                              b_packed, b_valid, b_row, b_col,
+                              w_valid, w_index, w_first, w_last, w_chain};
+    reg  [307:0] chain_q;                           // stages 1..7: stage k at [44(k-1) +: 44]
+    wire [351:0] stage_w = {chain_q, step_pack};    // stage k at [44k +: 44], stage 0 = step now
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) chain_q <= 182'd0;
-        else        chain_q <= {chain_q[155:0], step_pack};
+        if (!rst_n) chain_q <= 308'd0;
+        else        chain_q <= {chain_q[263:0], step_pack};
     end
 
     // ================================================================ lane decisions (combinational)
-    // For every lane r, from stage r: is the pixel inside the image, is a word needed, where is it.
-    reg [7:0]  l_ok;        // pixel inside the image and step valid (otherwise the lane sends 0)
-    reg [7:0]  l_need;      // a new SRAM word must be read this cycle
-    reg [15:0] l_bank;      // 2 bits per lane
-    reg [63:0] l_addr;      // 8 bits per lane
-    reg [15:0] l_sel;       // byte select = x & 3, 2 bits per lane
-    reg [25:0] dd;
-    reg [6:0]  row, col;
-    integer    r;
+    // Requester q = 0..7: chain A lane q;  q = 8..15: chain B lane q-8.  Lane r uses stage r.
+    reg [15:0]  l_ok;       // pixel inside the image and field valid (otherwise the lane sends 0)
+    reg [15:0]  l_need;     // a new SRAM word must be read this cycle
+    reg [31:0]  l_bank;     // 2 bits per requester
+    reg [127:0] l_addr;     // 8 bits per requester
+    reg [31:0]  l_sel;      // byte select = x & 3, 2 bits per requester
+    reg [15:0]  fd;
+    reg [6:0]   row, col;
+    integer     q, r;
     always @(*) begin
-        l_ok = 8'd0; l_need = 8'd0; l_bank = 16'd0; l_addr = 64'd0; l_sel = 16'd0;
-        dd = 26'd0; row = 7'd0; col = 7'd0;
-        for (r = 0; r < 8; r = r + 1) begin
-            dd  = stage_w[26*r +: 26];
-            row = dd[24:18] + r;                    // image row of lane r (can pass N-1 on bottom tiles)
-            col = dd[17:11];                        // image column (can pass N-1 on right tiles)
-            l_ok[r]            = dd[25] && (row < latched_image_size_N) && (col < latched_image_size_N);
-            l_need[r]          = l_ok[r] && (col[1:0] == 2'd0);
-            l_bank[2*r +: 2]   = row[1:0] + row[3:2];                 // (y + (y>>2)) & 3
-            l_addr[8*r +: 8]   = {row[5:2], col[5:2]};                // (y>>2)*16 + (x>>2)
-            l_sel[2*r +: 2]    = col[1:0];
+        l_ok = 16'd0; l_need = 16'd0; l_bank = 32'd0; l_addr = 128'd0; l_sel = 32'd0;
+        fd = 16'd0; row = 7'd0; col = 7'd0;
+        for (q = 0; q < 16; q = q + 1) begin
+            r   = q % 8;
+            fd  = (q < 8) ? stage_w[44*r + 28 +: 16] : stage_w[44*r + 12 +: 16];
+            // normal: lane r reads row + r, same column; packed (fd[15]): same row, column + 8r
+            row = fd[13:7] + (fd[15] ? 7'd0 : r);   // image row of lane r (can pass N-1 on bottom tiles)
+            col = fd[6:0]  + (fd[15] ? 8 * r : 0);  // image column (can pass N-1 on right tiles; <= 78)
+            l_ok[q]            = fd[14] && (row < latched_image_size_N) && (col < latched_image_size_N);
+            l_need[q]          = l_ok[q] && (col[1:0] == 2'd0);
+            l_bank[2*q +: 2]   = row[1:0] + {row[2], 1'b0};           // (y + 2*(y>>2)) & 3
+            l_addr[8*q +: 8]   = {row[5:2], col[5:2]};                // (y>>2)*16 + (x>>2)
+            l_sel[2*q +: 2]    = col[1:0];
         end
     end
 
     // ================================================================ bank port allocation (combinational)
-    // lowest requesting lane of a bank -> port 1, the next one -> port 0 (a third cannot happen)
-    reg [7:0] l_p0;         // lane r got port 0
-    reg [1:0] cnt;
-    integer   b, q;
+    // Lowest requester of a bank -> port 1, second-lowest -> port 0 (a third cannot happen; the
+    // simulation-only check at the end reports it).  Written as one-hot prefix logic (log depth) instead
+    // of a counting loop: loader_port0_read_enable is the input side's p0_busy, which feeds in_ready (an
+    // output port with a 5 ns output delay).  A 16-step counting chain here was the worst setup path of
+    // run c2chain_d (-0.19 ns).  The function is the same as the counting loop for every input.
+    //   req    : requesters that need a word from bank b this cycle
+    //   first  : the lowest of req                    -> port 1
+    //   rest   : req without first (two or more req)  -> port 0 is used exactly when rest != 0
+    //   second : the lowest of rest                   -> port 0
+    reg [15:0] l_p0;        // requester q got port 0
+    reg [15:0] req, first, rest, second;
+    integer    b, p;
     always @(*) begin
         loader_port1_read_enable  = 4'd0;  loader_port1_read_address = 32'd0;
         loader_port0_read_enable  = 4'd0;  loader_port0_read_address = 32'd0;
-        l_p0 = 8'd0;
-        cnt  = 2'd0;
+        l_p0 = 16'd0;
+        req = 16'd0; first = 16'd0; rest = 16'd0; second = 16'd0;
         for (b = 0; b < 4; b = b + 1) begin
-            cnt = 2'd0;
-            for (q = 0; q < 8; q = q + 1) begin
-                if (l_need[q] && (l_bank[2*q +: 2] == b)) begin
-                    if (cnt == 2'd0) begin
-                        loader_port1_read_enable[b]        = 1'b1;
-                        loader_port1_read_address[8*b +: 8] = l_addr[8*q +: 8];
-                    end else if (cnt == 2'd1) begin
-                        loader_port0_read_enable[b]        = 1'b1;
-                        loader_port0_read_address[8*b +: 8] = l_addr[8*q +: 8];
-                        l_p0[q]                            = 1'b1;
-                    end
-                    if (cnt != 2'd3) cnt = cnt + 2'd1;
-                end
+            for (p = 0; p < 16; p = p + 1)
+                req[p] = l_need[p] && (l_bank[2*p +: 2] == b);
+            // requester p is the lowest if no requester below it is set (mask of bits 0 .. p-1)
+            for (p = 0; p < 16; p = p + 1)
+                first[p] = req[p] && !(|(req & ((16'd1 << p) - 16'd1)));
+            rest = req & ~first;
+            for (p = 0; p < 16; p = p + 1)
+                second[p] = rest[p] && !(|(rest & ((16'd1 << p) - 16'd1)));
+            loader_port1_read_enable[b] = |req;
+            loader_port0_read_enable[b] = |rest;
+            // one-hot select: AND-OR of the addresses (at most one bit of first / second is set)
+            for (p = 0; p < 16; p = p + 1) begin
+                loader_port1_read_address[8*b +: 8] = loader_port1_read_address[8*b +: 8]
+                                                    | ({8{first[p]}}  & l_addr[8*p +: 8]);
+                loader_port0_read_address[8*b +: 8] = loader_port0_read_address[8*b +: 8]
+                                                    | ({8{second[p]}} & l_addr[8*p +: 8]);
             end
+            l_p0 = l_p0 | second;
         end
     end
 
-    // ================================================================ 8 pixel lanes (data side)
+    // ================================================================ 16 pixel lanes (data side)
     // Registered in the read cycle, used in the next cycle together with the SRAM output.
+    wire [127:0] lane_pixels;                       // requester q at [8q +: 8]
+    assign pixels_to_array   = lane_pixels[63:0];
+    assign pixels_b_to_array = lane_pixels[127:64];
+
     genvar g;
     generate
-        for (g = 0; g < 8; g = g + 1) begin : g_lane
+        for (g = 0; g < 16; g = g + 1) begin : g_lane
             reg         fetch_q;        // a word was read last cycle: it is on the SRAM output now
             reg         port0_q;        // ... through port 0 (else port 1)
             reg  [1:0]  bank_q;
@@ -148,7 +185,7 @@ module ca_loader (
             wire [31:0] fresh  = port0_q ? d0 : d1;
             wire [31:0] word   = fetch_q ? fresh : word_q;
 
-            assign pixels_to_array[8*g +: 8] = ok_q ? word[8*sel_q +: 8] : 8'd0;
+            assign lane_pixels[8*g +: 8] = ok_q ? word[8*sel_q +: 8] : 8'd0;
 
             always @(posedge clk or negedge rst_n) begin
                 if (!rst_n) begin
@@ -168,27 +205,29 @@ module ca_loader (
     endgenerate
 
     // ================================================================ weight fetcher (stage 7)
-    wire [25:0] dw      = stage_w[26*7 +: 26];
-    wire        w_step  = dw[25] && dw[10];                 // valid step that carries a weight
-    wire        w_need  = w_step && (dw[3:2] == 2'd0);      // k & 3 == 0: new AUX word
+    wire [11:0] dw      = stage_w[44*7 +: 12];
+    wire        w_step  = dw[11];                           // a weight in this step
+    wire        w_need  = w_step && (dw[4:3] == 2'd0);      // k & 3 == 0: new AUX word
 
     assign weight_read_enable  = w_need;
-    assign weight_read_address = w_need ? dw[9:4] : 6'd0;   // k >> 2
+    assign weight_read_address = w_need ? dw[10:5] : 6'd0;  // k >> 2
 
-    reg         wfetch_q, wvalid_q, wfirst_q, wlast_q;
+    reg         wfetch_q, wvalid_q, wfirst_q, wlast_q, wchain_q;
     reg  [1:0]  wsel_q;
     reg  [31:0] wword_q;
     wire [31:0] wword = wfetch_q ? aux_port1_read_data : wword_q;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            wfetch_q <= 1'b0; wvalid_q <= 1'b0; wfirst_q <= 1'b0; wlast_q <= 1'b0; wsel_q <= 2'd0;
+            wfetch_q <= 1'b0; wvalid_q <= 1'b0; wfirst_q <= 1'b0; wlast_q <= 1'b0; wchain_q <= 1'b0;
+            wsel_q   <= 2'd0;
         end else begin
             wfetch_q <= w_need;
             wvalid_q <= w_step;
-            wfirst_q <= w_step && dw[1];
-            wlast_q  <= w_step && dw[0];
-            wsel_q   <= dw[3:2];                            // k & 3
+            wfirst_q <= w_step && dw[2];
+            wlast_q  <= w_step && dw[1];
+            wchain_q <= w_step && dw[0];
+            wsel_q   <= dw[4:3];                            // k & 3
         end
     end
     always @(posedge clk) begin
@@ -199,16 +238,17 @@ module ca_loader (
     assign weight_valid    = wvalid_q;
     assign weight_first    = wfirst_q;
     assign weight_last     = wlast_q;
+    assign weight_chain    = wchain_q;
 
     // ================================================================ simulation-only check
-    // A third lane on one bank in one cycle would silently lose a read: report it loudly.
+    // A third requester on one bank in one cycle would silently lose a read: report it loudly.
     // synopsys translate_off
     integer cb, cr, cn;
     always @(posedge clk) begin
         if (rst_n) begin
             for (cb = 0; cb < 4; cb = cb + 1) begin
                 cn = 0;
-                for (cr = 0; cr < 8; cr = cr + 1)
+                for (cr = 0; cr < 16; cr = cr + 1)
                     if (l_need[cr] && (l_bank[2*cr +: 2] == cb)) cn = cn + 1;
                 if (cn > 2) $display("ca_loader ERROR: %0d lanes read bank %0d in one cycle (t=%0t)", cn, cb, $time);
             end

@@ -164,11 +164,15 @@ top module and must match `config/config.json`.
 | Setting | Value | Why |
 |---|---|---|
 | `VERILOG_FILES` | `dir::../rtl/*.v` | every file in `rtl/`; keep only design RTL there (no models, no testbenches) |
-| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 25 ns | first value; swept later for PPA |
-| `FP_SIZING`, `DIE_AREA` | absolute, 1800 x 1500 µm | room for the 5 macros (1.05 mm²) and the logic; die area is not part of the PPA area |
-| `PL_TARGET_DENSITY_PCT` | 50 | the default (about 71 % here) packed the cells so tightly that global routing overflowed on met1/met2; the cells need only 41 % of the free area |
+| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 25 ns | submitted run c2chain_e: setup slack +5.43 ns, effective period 19.57 ns |
+| `FP_SIZING`, `DIE_AREA` | absolute, 2000 x 1800 µm | room for the 5 macros (1.05 mm²) and the two-chain logic (1900 x 1700 no longer routed); die area is not part of the PPA area |
+| `PL_TARGET_DENSITY_PCT` | 45 | denser placement (the default, then 50) packed the cells so tightly that routing overflowed or detailed routing could not remove its last shorts; utilisation is 49.6 % |
+| `FP_MACRO_HORIZONTAL_HALO`, `FP_MACRO_VERTICAL_HALO` | 50, 60 µm | keeps cells away from the macro pins |
+| `DESIGN_REPAIR_MAX_WIRE_LENGTH`, `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` | 400 µm | buffers long nets (fewer slew and antenna problems) |
+| `RUN_ANTENNA_REPAIR`, `DRT_ANTENNA_REPAIR_ITERS` | true, 10 | antenna violations 0 |
+| `GRT_ALLOW_CONGESTION` | true | global routing continues past a few overflow spots; detailed routing then finishes with 0 DRC errors |
 | `MACROS` | LEF, GDS, Verilog header (`vh`, black box for synthesis) and SPICE from the PDK; `.lib` from `config/lib/` | handout, Paths and Versions |
-| macro placement | IMG0..2 along the bottom (y = 60), AUX and IMG3 along the top (y = 1020), logic in the band between | every macro has free space on both pin sides |
+| macro placement | IMG0..2 along the bottom at (100,70), (680,70), (1260,70); AUX at (100,1213) and IMG3 at (900,1232) along the top; logic in the band between | every macro has free space on both pin sides |
 | `PDN_MACRO_CONNECTIONS` | `vccd1`/`vssd1` of every macro to `VPWR`/`VGND` | macro power pins are connected by the flow, not in the RTL |
 | `STA_CORNERS` | the three `tt_025C_1v80` corners | timing is judged at the typical corner; the macros have typical `.lib` files only |
 | `RUN_MAGIC_DRC`, `RUN_KLAYOUT_DRC`, `RUN_LVS`, `RUN_KLAYOUT_XOR` | true | every check runs |

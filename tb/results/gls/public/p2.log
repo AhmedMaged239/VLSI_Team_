@@ -1,2 +1,2 @@
 [TB] tb/results/gls/public/p2: 1 of 1 jobs done, 0 interface errors -> tb/results/gls/public/p2.out
-tb/tb_conv_accel.v:281: $finish called at 5485000 (1ps)
+tb/tb_conv_accel.v:281: $finish called at 3585000 (1ps)

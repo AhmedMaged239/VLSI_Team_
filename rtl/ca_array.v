@@ -12,6 +12,10 @@
 //                 result_row (row 7's result registers) + result_row_valid
 //     weights move DOWN, pixels move LEFT, finished sums also move DOWN (hold, then shift).
 //
+// TWO PIXEL CHAINS: every PE has a chain-A and a chain-B pixel register.  pixels_to_array feeds chain A,
+//   pixels_b_to_array feeds chain B (lane r -> PE(r, 7) of each chain); both move left one PE per cycle.
+//   weight_chain travels down with the weight and tells each PE which chain to multiply with.
+//
 // MAC timing (cycle numbers relative to the cycle in which the loader presents the weight / pixel):
 //   PE(r, c) meets weight W[i][u] and pixel I[R0+r+i][C0+c+u] when the loader has skewed row r by r
 //   cycles (ca_loader does this).  Row r finishes r cycles after row 0 (its last MAC is in cycle T + r).
@@ -26,7 +30,7 @@
 //   4. shift pulse s (s = 1 .. 7) is given only to rows >= s: rows above that no longer hold old
 //      sums must not shift, because they may already hold the NEXT tile's sums (tiles are only
 //      18 cycles apart for K = 2).  Row 0 never shifts (nothing above it).
-//   Tiles must start >= 15 cycles apart (checked in model/loader_array_model.py; K = 2 gives 18).
+//   The last MACs of two tiles must be >= 16 cycles apart (the controller's rule I4 keeps this).
 //   result_row must be taken in the cycle result_row_valid = 1 (no handshake).
 //
 // Buses are flat vectors indexed by PE number i = r * 8 + c (Verilog-2005 has no array ports).
@@ -39,8 +43,10 @@ module ca_array (
     input  wire         weight_valid,
     input  wire         weight_first,
     input  wire         weight_last,
+    input  wire         weight_chain,       // 0: chain A, 1: chain B
     // right edge (from ca_loader): lane r at bits 8r+7 .. 8r
-    input  wire [63:0]  pixels_to_array,
+    input  wire [63:0]  pixels_to_array,    // chain A
+    input  wire [63:0]  pixels_b_to_array,  // chain B
     // bottom edge outputs (to ca_output_stage): PE(7, c) result at bits 24c+23 .. 24c
     output wire [191:0] result_row,
     output wire         result_row_valid
@@ -50,7 +56,9 @@ module ca_array (
     wire [63:0]   v_bus;      // valid_out
     wire [63:0]   f_bus;      // first_out
     wire [63:0]   l_bus;      // last_out
-    wire [511:0]  p_bus;      // pixel_out    (8 bits per PE)
+    wire [63:0]   ch_bus;     // chain_out
+    wire [511:0]  p_bus;      // pixel_out    (chain A, 8 bits per PE)
+    wire [511:0]  pb_bus;     // pixel_b_out  (chain B, 8 bits per PE)
     wire [1535:0] res_bus;    // result_out   (24 bits per PE)
 
     // ================================================================ drain controller
@@ -95,8 +103,8 @@ module ca_array (
 
                 // ---- inputs of this PE: from the neighbour, or from the array edge
                 wire [7:0]  w_in;
-                wire        v_in, f_in, l_in;
-                wire [7:0]  p_in;
+                wire        v_in, f_in, l_in, ch_in;
+                wire [7:0]  p_in, pb_in;
                 wire [23:0] res_in;
 
                 if (r == 0) begin : g_top           // weight comes from the loader (fan-out to 8 columns)
@@ -104,29 +112,35 @@ module ca_array (
                     assign v_in = weight_valid;
                     assign f_in = weight_first;
                     assign l_in = weight_last;
+                    assign ch_in = weight_chain;
                     assign res_in = 24'd0;          // nothing above row 0 (row 0 never shifts)
                 end else begin : g_above            // weight and finished sum come from the PE above
                     assign w_in = w_bus[8*(I-8) +: 8];
                     assign v_in = v_bus[I-8];
                     assign f_in = f_bus[I-8];
                     assign l_in = l_bus[I-8];
+                    assign ch_in = ch_bus[I-8];
                     assign res_in = res_bus[24*(I-8) +: 24];
                 end
 
-                if (c == 7) begin : g_right         // pixel comes from lane r of the loader
-                    assign p_in = pixels_to_array[8*r +: 8];
-                end else begin : g_east             // pixel comes from the PE on the right
-                    assign p_in = p_bus[8*(I+1) +: 8];
+                if (c == 7) begin : g_right         // pixels come from lane r of the loader
+                    assign p_in  = pixels_to_array[8*r +: 8];
+                    assign pb_in = pixels_b_to_array[8*r +: 8];
+                end else begin : g_east             // pixels come from the PE on the right
+                    assign p_in  = p_bus[8*(I+1) +: 8];
+                    assign pb_in = pb_bus[8*(I+1) +: 8];
                 end
 
                 ca_pe u_pe (
                     .clk(clk), .rst_n(rst_n),
                     .weight_in(w_in), .valid_in(v_in), .first_in(f_in), .last_in(l_in),
-                    .pixel_in(p_in),
+                    .chain_in(ch_in),
+                    .pixel_in(p_in), .pixel_b_in(pb_in),
                     .result_in(res_in), .shift(row_shift[r]),
                     .weight_out(w_bus[8*I +: 8]), .valid_out(v_bus[I]),
                     .first_out(f_bus[I]), .last_out(l_bus[I]),
-                    .pixel_out(p_bus[8*I +: 8]),
+                    .chain_out(ch_bus[I]),
+                    .pixel_out(p_bus[8*I +: 8]), .pixel_b_out(pb_bus[8*I +: 8]),
                     .result_out(res_bus[24*I +: 24])
                 );
             end
@@ -135,4 +149,4 @@ module ca_array (
 
     // ---- outputs: result registers of row 7 (PE 56 .. 63)
     assign result_row = res_bus[1535:1344];
-endmodule
+endmodule

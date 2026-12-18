@@ -13,6 +13,10 @@
 //    (C0 += 8 while C0 < No, then R0 += 8); no tags travel in the array.
 //  * band_done_set[h] pulses one cycle AFTER the last write of a band, so the
 //    data is already in the SRAM when the output side starts to read.
+//  * PACKED last band (C2: no mod 8 = 1, no > 1, R0 = no-1): the band is ONE tile;
+//    array row r holds output row R0, columns 8r .. 8r+7.  Exit k is array row 7-k,
+//    so its tile row is 0 and its column origin is 8*(7-k) = {~rit, 000}.  The packed
+//    tile is also the last tile of its band in the tile walk.
 // ---------------------------------------------------------------------------
 module ca_output_stage (
     input  wire         clk,
@@ -35,7 +39,8 @@ module ca_output_stage (
     reg [6:0] cur_r0, cur_c0;
     reg [2:0] cur_rit;
     wire [7:0] cur_c0_next = {1'b0, cur_c0} + 8'd8;
-    wire       cur_last_col = (cur_c0_next >= {1'b0, no});
+    wire       cur_packed   = (no[2:0] == 3'd1) && (no != 7'd1) && (cur_r0 == no - 7'd1);   // C2
+    wire       cur_last_col = cur_packed || (cur_c0_next >= {1'b0, no});
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -117,10 +122,13 @@ module ca_output_stage (
     end
 
     // ---------------- word packer / address / mask (stage 2) ----------------
-    wire [2:0] p2_trow = ~p2_rit;                      // exit k is tile row 7-k (downward drain)
+    // C2: packed tile -> tile row 0, column origin 8*(7-k); otherwise tile row 7-k, column origin C0
+    wire       p2_packed = (no[2:0] == 3'd1) && (no != 7'd1) && (p2_r0 == no - 7'd1);
+    wire [2:0] p2_trow = p2_packed ? 3'd0 : ~p2_rit;   // exit k is tile row 7-k (downward drain)
+    wire [6:0] p2_c    = p2_packed ? {1'b0, ~p2_rit, 3'b000} : p2_c0;
     wire [6:0] row    = p2_r0 | {4'b0000, p2_trow};    // R0 is a multiple of 8
     wire       row_ok = ({1'b0, row} < {1'b0, no});
-    wire [7:0] cbase  = {1'b0, p2_c0} + (p2_half ? 8'd4 : 8'd0);
+    wire [7:0] cbase  = {1'b0, p2_c} + (p2_half ? 8'd4 : 8'd0);
 
     wire [3:0] mask;
     genvar gm;
@@ -137,11 +145,11 @@ module ca_output_stage (
     assign aux_waddr = 9'd64
                      + (p2_r0[3] ? 9'd128 : 9'd0)
                      + {2'b00, p2_trow, 4'b0000}
-                     + {4'b0000, p2_c0[6:2]}
+                     + {4'b0000, p2_c[6:2]}
                      + {8'b0, p2_half};
 
     // ---------------- band complete -----------------------------------------
-    wire last_col2 = ({1'b0, p2_c0} + 8'd8 >= {1'b0, no});
+    wire last_col2 = p2_packed || ({1'b0, p2_c0} + 8'd8 >= {1'b0, no});
     wire band_end  = p2_v & p2_half & (p2_rit == 3'd7) & last_col2;
 
     always @(posedge clk or negedge rst_n) begin

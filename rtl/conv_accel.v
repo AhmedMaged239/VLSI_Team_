@@ -19,7 +19,7 @@
 //                                                                     out_data / out_valid / out_ready
 //
 // SRAM (6 KB of the 8 KB limit; instance names must match config/config.json):
-//   g_img[0..3].u_img : sky130_sram_1kbyte_1rw1r_32x256_8   image row y in bank (y+(y>>2))&3,
+//   g_img[0..3].u_img : sky130_sram_1kbyte_1rw1r_32x256_8   image row y in bank (y+2(y>>2))&3,
 //                                                            word (y>>2)*16 + (x>>2), byte x&3
 //   u_aux             : sky130_sram_2kbyte_1rw1r_32x512_8   kernel words 0..63, output band halves
 //                                                            A (64..191) and B (192..319)
@@ -73,10 +73,11 @@ module conv_accel (
   wire [1:0]   band_ready;              // controller: half A/B holds a band to send
   wire         all_words_sent;          // output side: last output word transferred
 
-  // window step (controller -> loader)
-  wire         step_valid, step_uses_weight, step_first, step_last;
-  wire [6:0]   step_image_row, step_image_col;
-  wire [7:0]   step_weight_index;
+  // step (controller -> loader): two pixel streams (chain A, chain B) + one weight
+  wire         a_valid, a_packed, b_valid, b_packed;   // packed: C2 one-row last band
+  wire [6:0]   a_row, a_col, b_row, b_col;
+  wire         w_valid, w_first, w_last, w_chain;
+  wire [7:0]   w_index;
 
   // ================================================================ controller
   ca_controller u_controller (
@@ -92,9 +93,9 @@ module conv_accel (
     .kernel_stored(kernel_stored), .image_rows_stored(image_rows_stored),
     .band_written(band_written), .band_released(band_released), .band_ready(band_ready),
     .all_words_sent(all_words_sent),
-    .step_valid(step_valid), .step_image_row(step_image_row), .step_image_col(step_image_col),
-    .step_uses_weight(step_uses_weight), .step_weight_index(step_weight_index),
-    .step_first(step_first), .step_last(step_last)
+    .a_valid(a_valid), .a_row(a_row), .a_col(a_col), .a_packed(a_packed),
+    .b_valid(b_valid), .b_row(b_row), .b_col(b_col), .b_packed(b_packed),
+    .w_valid(w_valid), .w_index(w_index), .w_first(w_first), .w_last(w_last), .w_chain(w_chain)
   );
 
   // ================================================================ SRAM-side wires
@@ -146,14 +147,15 @@ module conv_accel (
 
   // ================================================================ loader (array feeder)
   wire [7:0]   weight_to_array;
-  wire         weight_valid, weight_first, weight_last;
-  wire [63:0]  pixels_to_array;
+  wire         weight_valid, weight_first, weight_last, weight_chain;
+  wire [63:0]  pixels_to_array;        // chain A
+  wire [63:0]  pixels_b_to_array;      // chain B
 
   ca_loader u_loader (
     .clk(clk), .rst_n(rst_n),
-    .step_valid(step_valid), .step_image_row(step_image_row), .step_image_col(step_image_col),
-    .step_uses_weight(step_uses_weight), .step_weight_index(step_weight_index),
-    .step_first(step_first), .step_last(step_last),
+    .a_valid(a_valid), .a_row(a_row), .a_col(a_col), .a_packed(a_packed),
+    .b_valid(b_valid), .b_row(b_row), .b_col(b_col), .b_packed(b_packed),
+    .w_valid(w_valid), .w_index(w_index), .w_first(w_first), .w_last(w_last), .w_chain(w_chain),
     .latched_image_size_N(latched_image_size_N),
     .loader_port1_read_enable(loader_port1_read_enable), .loader_port1_read_address(loader_port1_read_address),
     .loader_port0_read_enable(loader_port0_read_enable), .loader_port0_read_address(loader_port0_read_address),
@@ -162,8 +164,8 @@ module conv_accel (
     .weight_read_enable(weight_read_enable), .weight_read_address(weight_read_address),
     .aux_port1_read_data(aux_port1_read_data),
     .weight_to_array(weight_to_array), .weight_valid(weight_valid),
-    .weight_first(weight_first), .weight_last(weight_last),
-    .pixels_to_array(pixels_to_array)
+    .weight_first(weight_first), .weight_last(weight_last), .weight_chain(weight_chain),
+    .pixels_to_array(pixels_to_array), .pixels_b_to_array(pixels_b_to_array)
   );
 
   // ================================================================ 8 x 8 systolic array
@@ -173,8 +175,8 @@ module conv_accel (
   ca_array u_array (
     .clk(clk), .rst_n(rst_n),
     .weight_to_array(weight_to_array), .weight_valid(weight_valid),
-    .weight_first(weight_first), .weight_last(weight_last),
-    .pixels_to_array(pixels_to_array),
+    .weight_first(weight_first), .weight_last(weight_last), .weight_chain(weight_chain),
+    .pixels_to_array(pixels_to_array), .pixels_b_to_array(pixels_b_to_array),
     .result_row(result_row), .result_row_valid(result_row_valid)
   );
 

@@ -70,7 +70,7 @@
 // KERNEL words are stored unchanged in AUX words 0.. (weight k = i*K+j sits in word k>>2, byte k&3).
 //
 // IMAGE pixels are re-aligned so that every image row starts on a new SRAM word:
-//      pixel (y, x)  ->  bank  = (y + (y>>2)) & 3                 (swizzled: rows y and y+4 differ)
+//      pixel (y, x)  ->  bank  = (y + 2*(y>>2)) & 3               (swizzled: rows y and y+4 differ)
 //                        addr  = (y>>2)*16 + (x>>2)  = {y[5:2], x[5:2]}
 //                        byte  = x & 3   (wmask bit x&3)
 // When N is not a multiple of 4, one stream word can hold the end of row y and the start of row y+1,
@@ -215,7 +215,7 @@ module ca_input_side (
             // in the last stream word) are ignored
             if (!next_image_done) begin
                 // where this pixel lives in SRAM (bit selections and a 2-bit add, no multiplier)
-                pixel_bank = next_RowOfPixel[1:0] + next_RowOfPixel[3:2];    // (y + (y>>2)) & 3
+                pixel_bank = next_RowOfPixel[1:0] + {next_RowOfPixel[2], 1'b0};  // (y + 2*(y>>2)) & 3
                 pixel_addr = {next_RowOfPixel[5:2], next_ColOfPixel[5:2]};   // (y>>2)*16 + (x>>2)
 
                 // assembly register empty: this pixel opens a new SRAM word at its bank/address
