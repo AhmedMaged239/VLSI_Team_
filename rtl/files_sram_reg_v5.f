@@ -1,0 +1,9 @@
+rtl/sram_reg_v5/ca_controller.v
+rtl/sram_reg_v5/input_side.v
+rtl/sram_reg_v5/ca_pe.v
+rtl/sram_reg_v5/ca_array.v
+rtl/sram_reg_v5/ca_loader.v
+rtl/sram_reg_v5/ca_quant.v
+rtl/sram_reg_v5/ca_output_stage.v
+rtl/sram_reg_v5/ca_output_side.v
+rtl/sram_reg_v5/conv_accel.v
