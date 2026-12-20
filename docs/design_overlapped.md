@@ -13,7 +13,7 @@ GDS in sky130A. It sits beside the base design in the same repository and branch
 
 This document describes the overlapped version on its own; the base design is described in `docs/design.md`.
 
-> **Note (submission):** `rtl/overlapped/ca_quant.v` is byte-for-byte the `rtl/ca_quant.v` that run `ovl_full` was built from. It moved into `rtl/overlapped/` when the submitted base design (p5i, with a clock-gated quantiser) took over `rtl/`. The PPA comparison with the submitted base design is in `docs/design.md` section 9.2; the table in section 9 below compares with the earlier base run `team_bb2`.
+> **Note (submission):** `rtl/overlapped/ca_quant.v` is byte-for-byte the `rtl/ca_quant.v` that run `ovl_full` was built from. It moved into `rtl/overlapped/` when the submitted base design (p5n, RTL v5i, with a clock-gated quantiser) took over `rtl/`. The PPA comparison with the submitted base design is in `docs/design.md` section 9.2; the table in section 9 below compares with the earlier base run `team_bb2`.
 
 ---
 

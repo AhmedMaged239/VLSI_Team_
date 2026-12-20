@@ -15,6 +15,26 @@ VPWR                                       |VPWR
 Cell pin lists are equivalent.
 Device classes sky130_fd_sc_hd__decap_3 and sky130_fd_sc_hd__decap_3 are equivalent.
 
+Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VGND
+Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VNB
+Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VPB
+Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VPWR
+Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VGND
+Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VNB
+Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VPB
+Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VPWR
+
+Subcircuit pins:
+Circuit 1: sky130_fd_sc_hd__fill_1         |Circuit 2: sky130_fd_sc_hd__fill_1         
+-------------------------------------------|-------------------------------------------
+VGND                                       |VGND                                       
+VNB                                        |VNB                                        
+VPB                                        |VPB                                        
+VPWR                                       |VPWR                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_sc_hd__fill_1 and sky130_fd_sc_hd__fill_1 are equivalent.
+
 Cell sky130_fd_sc_hd__tapvpwrvgnd_1 (0) disconnected node: VGND
 Cell sky130_fd_sc_hd__tapvpwrvgnd_1 (0) disconnected node: VPWR
 Cell sky130_fd_sc_hd__tapvpwrvgnd_1 (1) disconnected node: VGND
@@ -89,26 +109,6 @@ VPWR                                       |VPWR
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sky130_fd_sc_hd__fill_2 and sky130_fd_sc_hd__fill_2 are equivalent.
-
-Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VGND
-Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VNB
-Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VPB
-Cell sky130_fd_sc_hd__fill_1 (0) disconnected node: VPWR
-Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VGND
-Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VNB
-Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VPB
-Cell sky130_fd_sc_hd__fill_1 (1) disconnected node: VPWR
-
-Subcircuit pins:
-Circuit 1: sky130_fd_sc_hd__fill_1         |Circuit 2: sky130_fd_sc_hd__fill_1         
--------------------------------------------|-------------------------------------------
-VGND                                       |VGND                                       
-VNB                                        |VNB                                        
-VPB                                        |VPB                                        
-VPWR                                       |VPWR                                       
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sky130_fd_sc_hd__fill_1 and sky130_fd_sc_hd__fill_1 are equivalent.
 
 Cell sky130_fd_sc_hd__a311oi_2 (0) disconnected node: A1
 Cell sky130_fd_sc_hd__a311oi_2 (0) disconnected node: A2
@@ -3262,20 +3262,20 @@ Y                                          |Y
 Cell pin lists are equivalent.
 Device classes sky130_fd_sc_hd__o21ai_4 and sky130_fd_sc_hd__o21ai_4 are equivalent.
 
-Class conv_accel (0):  Merged 354481 parallel devices.
-Class conv_accel (1):  Merged 354481 parallel devices.
+Class conv_accel (0):  Merged 354920 parallel devices.
+Class conv_accel (1):  Merged 354920 parallel devices.
 Subcircuit summary:
 Circuit 1: conv_accel                      |Circuit 2: conv_accel                      
 -------------------------------------------|-------------------------------------------
-sky130_fd_sc_hd__decap_3 (279644->1)       |sky130_fd_sc_hd__decap_3 (279644->1)       
+sky130_fd_sc_hd__decap_3 (280217->1)       |sky130_fd_sc_hd__decap_3 (280217->1)       
+sky130_fd_sc_hd__fill_1 (26111->1)         |sky130_fd_sc_hd__fill_1 (26111->1)         
 sky130_fd_sc_hd__tapvpwrvgnd_1 (27242->1)  |sky130_fd_sc_hd__tapvpwrvgnd_1 (27242->1)  
-sky130_fd_sc_hd__diode_2 (4296->1428)      |sky130_fd_sc_hd__diode_2 (4296->1428)      
-sky130_fd_sc_hd__dlygate4sd3_1 (5728)      |sky130_fd_sc_hd__dlygate4sd3_1 (5728)      
-sky130_fd_sc_hd__fill_2 (18587->1)         |sky130_fd_sc_hd__fill_2 (18587->1)         
-sky130_fd_sc_hd__fill_1 (26144->1)         |sky130_fd_sc_hd__fill_1 (26144->1)         
+sky130_fd_sc_hd__diode_2 (4104->1362)      |sky130_fd_sc_hd__diode_2 (4104->1362)      
+sky130_fd_sc_hd__dlygate4sd3_1 (5559)      |sky130_fd_sc_hd__dlygate4sd3_1 (5559)      
+sky130_fd_sc_hd__fill_2 (18612->1)         |sky130_fd_sc_hd__fill_2 (18612->1)         
 sky130_fd_sc_hd__a311oi_2 (60)             |sky130_fd_sc_hd__a311oi_2 (60)             
 sky130_fd_sc_hd__xnor2_2 (2478)            |sky130_fd_sc_hd__xnor2_2 (2478)            
-sky130_fd_sc_hd__mux2_1 (3392)             |sky130_fd_sc_hd__mux2_1 (3392)             
+sky130_fd_sc_hd__mux2_1 (3393)             |sky130_fd_sc_hd__mux2_1 (3393)             
 sky130_fd_sc_hd__a21oi_2 (1650)            |sky130_fd_sc_hd__a21oi_2 (1650)            
 sky130_fd_sc_hd__nand2_2 (3018)            |sky130_fd_sc_hd__nand2_2 (3018)            
 sky130_fd_sc_hd__clkbuf_8 (780)            |sky130_fd_sc_hd__clkbuf_8 (780)            
@@ -3294,14 +3294,14 @@ sky130_fd_sc_hd__and2b_2 (938)             |sky130_fd_sc_hd__and2b_2 (938)
 sky130_fd_sc_hd__o21ai_2 (666)             |sky130_fd_sc_hd__o21ai_2 (666)             
 sky130_fd_sc_hd__or3_2 (620)               |sky130_fd_sc_hd__or3_2 (620)               
 sky130_fd_sc_hd__a21o_2 (2995)             |sky130_fd_sc_hd__a21o_2 (2995)             
-sky130_fd_sc_hd__dfxtp_1 (6594)            |sky130_fd_sc_hd__dfxtp_1 (6594)            
+sky130_fd_sc_hd__dfxtp_1 (6593)            |sky130_fd_sc_hd__dfxtp_1 (6593)            
 sky130_fd_sc_hd__o21bai_2 (237)            |sky130_fd_sc_hd__o21bai_2 (237)            
 sky130_fd_sc_hd__nor2_2 (2497)             |sky130_fd_sc_hd__nor2_2 (2497)             
 sky130_fd_sc_hd__and2_2 (2551)             |sky130_fd_sc_hd__and2_2 (2551)             
 sky130_fd_sc_hd__o21ba_2 (275)             |sky130_fd_sc_hd__o21ba_2 (275)             
 sky130_fd_sc_hd__clkbuf_16 (1005)          |sky130_fd_sc_hd__clkbuf_16 (1005)          
 sky130_fd_sc_hd__a31o_2 (644)              |sky130_fd_sc_hd__a31o_2 (644)              
-sky130_fd_sc_hd__buf_1 (4370)              |sky130_fd_sc_hd__buf_1 (4370)              
+sky130_fd_sc_hd__buf_1 (4373)              |sky130_fd_sc_hd__buf_1 (4373)              
 sky130_fd_sc_hd__and4bb_2 (67)             |sky130_fd_sc_hd__and4bb_2 (67)             
 sky130_fd_sc_hd__nand4_2 (1013)            |sky130_fd_sc_hd__nand4_2 (1013)            
 sky130_fd_sc_hd__o21a_2 (614)              |sky130_fd_sc_hd__o21a_2 (614)              
@@ -3313,18 +3313,18 @@ sky130_fd_sc_hd__o211ai_2 (327)            |sky130_fd_sc_hd__o211ai_2 (327)
 sky130_fd_sc_hd__o22a_2 (520)              |sky130_fd_sc_hd__o22a_2 (520)              
 sky130_fd_sc_hd__nor3_2 (403)              |sky130_fd_sc_hd__nor3_2 (403)              
 sky130_fd_sc_hd__a22oi_2 (754)             |sky130_fd_sc_hd__a22oi_2 (754)             
-sky130_fd_sc_hd__clkbuf_4 (1974)           |sky130_fd_sc_hd__clkbuf_4 (1974)           
-sky130_fd_sc_hd__buf_2 (371)               |sky130_fd_sc_hd__buf_2 (371)               
+sky130_fd_sc_hd__clkbuf_4 (1979)           |sky130_fd_sc_hd__clkbuf_4 (1979)           
+sky130_fd_sc_hd__buf_2 (368)               |sky130_fd_sc_hd__buf_2 (368)               
 sky130_fd_sc_hd__mux4_2 (876)              |sky130_fd_sc_hd__mux4_2 (876)              
-sky130_fd_sc_hd__buf_4 (236)               |sky130_fd_sc_hd__buf_4 (236)               
+sky130_fd_sc_hd__buf_4 (234)               |sky130_fd_sc_hd__buf_4 (234)               
 sky130_fd_sc_hd__a211o_2 (470)             |sky130_fd_sc_hd__a211o_2 (470)             
 sky130_fd_sc_hd__or4bb_2 (28)              |sky130_fd_sc_hd__or4bb_2 (28)              
 sky130_fd_sc_hd__a311o_2 (64)              |sky130_fd_sc_hd__a311o_2 (64)              
 sky130_fd_sc_hd__a2111o_2 (18)             |sky130_fd_sc_hd__a2111o_2 (18)             
 sky130_fd_sc_hd__o211a_2 (804)             |sky130_fd_sc_hd__o211a_2 (804)             
-sky130_fd_sc_hd__mux2_2 (33)               |sky130_fd_sc_hd__mux2_2 (33)               
+sky130_fd_sc_hd__mux2_2 (32)               |sky130_fd_sc_hd__mux2_2 (32)               
 sky130_fd_sc_hd__buf_6 (73)                |sky130_fd_sc_hd__buf_6 (73)                
-sky130_fd_sc_hd__clkbuf_2 (462)            |sky130_fd_sc_hd__clkbuf_2 (462)            
+sky130_fd_sc_hd__clkbuf_2 (458)            |sky130_fd_sc_hd__clkbuf_2 (458)            
 sky130_fd_sc_hd__or3b_2 (134)              |sky130_fd_sc_hd__or3b_2 (134)              
 sky130_fd_sc_hd__o2111a_2 (68)             |sky130_fd_sc_hd__o2111a_2 (68)             
 sky130_fd_sc_hd__o221a_2 (148)             |sky130_fd_sc_hd__o221a_2 (148)             
@@ -3342,7 +3342,7 @@ sky130_fd_sc_hd__o31ai_2 (27)              |sky130_fd_sc_hd__o31ai_2 (27)
 sky130_fd_sc_hd__and4b_2 (22)              |sky130_fd_sc_hd__and4b_2 (22)              
 sky130_fd_sc_hd__a31oi_2 (56)              |sky130_fd_sc_hd__a31oi_2 (56)              
 sky130_fd_sc_hd__dlclkp_1 (85)             |sky130_fd_sc_hd__dlclkp_1 (85)             
-sky130_fd_sc_hd__dfxtp_2 (91)              |sky130_fd_sc_hd__dfxtp_2 (91)              
+sky130_fd_sc_hd__dfxtp_2 (92)              |sky130_fd_sc_hd__dfxtp_2 (92)              
 sky130_fd_sc_hd__dfrtp_4 (8)               |sky130_fd_sc_hd__dfrtp_4 (8)               
 sky130_fd_sc_hd__or4_2 (48)                |sky130_fd_sc_hd__or4_2 (48)                
 sky130_fd_sc_hd__a2111oi_2 (8)             |sky130_fd_sc_hd__a2111oi_2 (8)             
@@ -3383,8 +3383,8 @@ sky130_fd_sc_hd__a32oi_2 (1)               |sky130_fd_sc_hd__a32oi_2 (1)
 sky130_fd_sc_hd__nor4b_2 (1)               |sky130_fd_sc_hd__nor4b_2 (1)               
 sky130_fd_sc_hd__o211ai_4 (1)              |sky130_fd_sc_hd__o211ai_4 (1)              
 sky130_fd_sc_hd__o21ai_4 (1)               |sky130_fd_sc_hd__o21ai_4 (1)               
-Number of devices: 67352                   |Number of devices: 67352                   
-Number of nets: 66305                      |Number of nets: 66305                      
+Number of devices: 67116                   |Number of devices: 67116                   
+Number of nets: 66135                      |Number of nets: 66135                      
 ---------------------------------------------------------------------------------------
 Resolving symmetries by property value.
 Resolving symmetries by pin name.
@@ -3394,71 +3394,75 @@ Netlists match with 2 symmetries.
 Subcircuit pins:
 Circuit 1: conv_accel                      |Circuit 2: conv_accel                      
 -------------------------------------------|-------------------------------------------
-in_valid                                   |in_valid                                   
-rst_n                                      |rst_n                                      
 out_ready                                  |out_ready                                  
-in_data[0]                                 |in_data[0]                                 
-in_data[1]                                 |in_data[1]                                 
-in_data[10]                                |in_data[10]                                
-cfg_kernel_size[0]                         |cfg_kernel_size[0]                         
-in_data[5]                                 |in_data[5]                                 
-in_data[13]                                |in_data[13]                                
-in_data[2]                                 |in_data[2]                                 
-in_data[8]                                 |in_data[8]                                 
 cfg_shift[0]                               |cfg_shift[0]                               
-cfg_shift[2]                               |cfg_shift[2]                               
-cfg_shift[1]                               |cfg_shift[1]                               
-cfg_scale[2]                               |cfg_scale[2]                               
-cfg_scale[5]                               |cfg_scale[5]                               
-cfg_scale[4]                               |cfg_scale[4]                               
-cfg_scale[3]                               |cfg_scale[3]                               
-cfg_scale[1]                               |cfg_scale[1]                               
-cfg_scale[0]                               |cfg_scale[0]                               
-cfg_shift[4]                               |cfg_shift[4]                               
 cfg_scale[6]                               |cfg_scale[6]                               
 cfg_scale[7]                               |cfg_scale[7]                               
-cfg_shift[3]                               |cfg_shift[3]                               
-cfg_image_size[0]                          |cfg_image_size[0]                          
+cfg_shift[2]                               |cfg_shift[2]                               
+cfg_shift[1]                               |cfg_shift[1]                               
+cfg_shift[4]                               |cfg_shift[4]                               
+cfg_scale[4]                               |cfg_scale[4]                               
+cfg_scale[2]                               |cfg_scale[2]                               
+cfg_scale[0]                               |cfg_scale[0]                               
+cfg_scale[1]                               |cfg_scale[1]                               
+cfg_scale[3]                               |cfg_scale[3]                               
+cfg_scale[5]                               |cfg_scale[5]                               
+rst_n                                      |rst_n                                      
 cfg_kernel_size[1]                         |cfg_kernel_size[1]                         
 cfg_image_size[6]                          |cfg_image_size[6]                          
-cfg_image_size[1]                          |cfg_image_size[1]                          
-cfg_image_size[5]                          |cfg_image_size[5]                          
-cfg_kernel_size[3]                         |cfg_kernel_size[3]                         
-cfg_image_size[3]                          |cfg_image_size[3]                          
+cfg_shift[3]                               |cfg_shift[3]                               
+cfg_image_size[0]                          |cfg_image_size[0]                          
 cfg_image_size[4]                          |cfg_image_size[4]                          
 cfg_image_size[2]                          |cfg_image_size[2]                          
-in_data[23]                                |in_data[23]                                
-in_data[19]                                |in_data[19]                                
+cfg_kernel_size[2]                         |cfg_kernel_size[2]                         
+in_valid                                   |in_valid                                   
 start                                      |start                                      
 cfg_kernel_size[4]                         |cfg_kernel_size[4]                         
-cfg_kernel_size[2]                         |cfg_kernel_size[2]                         
-in_data[25]                                |in_data[25]                                
-in_data[31]                                |in_data[31]                                
-in_data[27]                                |in_data[27]                                
-in_data[24]                                |in_data[24]                                
-in_data[26]                                |in_data[26]                                
-in_data[28]                                |in_data[28]                                
-in_data[30]                                |in_data[30]                                
-in_data[6]                                 |in_data[6]                                 
-in_data[7]                                 |in_data[7]                                 
-in_data[4]                                 |in_data[4]                                 
-in_data[18]                                |in_data[18]                                
+in_data[5]                                 |in_data[5]                                 
+in_data[0]                                 |in_data[0]                                 
+in_data[2]                                 |in_data[2]                                 
+in_data[1]                                 |in_data[1]                                 
+in_data[13]                                |in_data[13]                                
+in_data[10]                                |in_data[10]                                
+cfg_kernel_size[0]                         |cfg_kernel_size[0]                         
 in_data[22]                                |in_data[22]                                
-in_data[29]                                |in_data[29]                                
 in_data[17]                                |in_data[17]                                
-in_data[9]                                 |in_data[9]                                 
 in_data[14]                                |in_data[14]                                
-in_data[20]                                |in_data[20]                                
 in_data[15]                                |in_data[15]                                
-in_data[21]                                |in_data[21]                                
-in_data[11]                                |in_data[11]                                
-in_data[16]                                |in_data[16]                                
+in_data[20]                                |in_data[20]                                
+in_data[23]                                |in_data[23]                                
 in_data[12]                                |in_data[12]                                
+in_data[18]                                |in_data[18]                                
+in_data[31]                                |in_data[31]                                
+in_data[11]                                |in_data[11]                                
+in_data[6]                                 |in_data[6]                                 
+in_data[9]                                 |in_data[9]                                 
+in_data[8]                                 |in_data[8]                                 
+in_data[21]                                |in_data[21]                                
+in_data[4]                                 |in_data[4]                                 
+in_data[19]                                |in_data[19]                                
+in_data[16]                                |in_data[16]                                
+cfg_image_size[3]                          |cfg_image_size[3]                          
+cfg_image_size[1]                          |cfg_image_size[1]                          
+cfg_kernel_size[3]                         |cfg_kernel_size[3]                         
+cfg_image_size[5]                          |cfg_image_size[5]                          
+in_data[30]                                |in_data[30]                                
+in_data[28]                                |in_data[28]                                
+in_data[7]                                 |in_data[7]                                 
+in_data[26]                                |in_data[26]                                
+in_data[29]                                |in_data[29]                                
+in_data[25]                                |in_data[25]                                
+in_data[27]                                |in_data[27]                                
 in_data[3]                                 |in_data[3]                                 
+in_data[24]                                |in_data[24]                                
 out_data[26]                               |out_data[26]                               
-out_data[28]                               |out_data[28]                               
 out_data[24]                               |out_data[24]                               
+out_data[28]                               |out_data[28]                               
 out_data[29]                               |out_data[29]                               
+out_data[4]                                |out_data[4]                                
+out_data[13]                               |out_data[13]                               
+out_data[12]                               |out_data[12]                               
+out_data[3]                                |out_data[3]                                
 out_data[14]                               |out_data[14]                               
 out_data[15]                               |out_data[15]                               
 out_data[20]                               |out_data[20]                               
@@ -3467,15 +3471,12 @@ out_data[21]                               |out_data[21]
 out_data[22]                               |out_data[22]                               
 out_data[25]                               |out_data[25]                               
 out_data[30]                               |out_data[30]                               
-out_data[3]                                |out_data[3]                                
 out_data[5]                                |out_data[5]                                
-out_data[12]                               |out_data[12]                               
 out_data[8]                                |out_data[8]                                
 out_data[7]                                |out_data[7]                                
 out_data[2]                                |out_data[2]                                
 out_data[0]                                |out_data[0]                                
 out_data[11]                               |out_data[11]                               
-out_data[13]                               |out_data[13]                               
 out_data[16]                               |out_data[16]                               
 out_data[17]                               |out_data[17]                               
 out_data[18]                               |out_data[18]                               
@@ -3483,7 +3484,6 @@ out_data[1]                                |out_data[1]
 out_data[23]                               |out_data[23]                               
 out_data[27]                               |out_data[27]                               
 out_data[31]                               |out_data[31]                               
-out_data[4]                                |out_data[4]                                
 out_data[6]                                |out_data[6]                                
 out_data[9]                                |out_data[9]                                
 out_data[10]                               |out_data[10]                               

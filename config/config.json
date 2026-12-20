@@ -4,10 +4,8 @@
     "CLOCK_PORT": "clk",
     "CTS_SINK_CLUSTERING_SIZE": 30,
     "CTS_SINK_CLUSTERING_MAX_DIAMETER": 80,
-    "CLOCK_PERIOD": 11.0,
+    "CLOCK_PERIOD": 12.5,
     "SYNTH_EXCLUDED_CELL_FILE": "dir::sram_reg_v4_no_synth.cells",
-    "PNR_SDC_FILE": "dir::sram_reg_v2_pnr_oc.sdc",
-    "SIGNOFF_SDC_FILE": "dir::sram_reg_v2_signoff.sdc",
     "FP_SIZING": "absolute",
     "DIE_AREA": [
         0,

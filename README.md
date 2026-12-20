@@ -55,15 +55,13 @@ testbenches and scripts are grouped by category:
 | `scripts/flow/fix_sram_lib.sh` | Writes `config/lib/` from the PDK `.lib` files, changing only the three `max_transition` lines |
 | **Flow** (`config/`) | |
 | `config/config.json` | LibreLane configuration of the submitted run: top, clock, floorplan, SRAM macros, power hookup, corners |
-| `config/sram_reg_v2_pnr_oc.sdc` | SDC for placement, CTS and routing (`PNR_SDC_FILE`): clock 1.5 ns shorter than `CLOCK_PERIOD`, input hold margin 1.2 ns |
-| `config/sram_reg_v2_signoff.sdc` | SDC for sign-off (`SIGNOFF_SDC_FILE`): unchanged copy of the LibreLane generic SDC |
 | `config/sram_reg_v4_no_synth.cells` | Cells synthesis may not use (`SYNTH_EXCLUDED_CELL_FILE`): the default list + size-1 logic cells |
 | `config/config_overlapped.json` | LibreLane configuration of the overlapped version |
 | `config/lib/` | Fixed copies of the SRAM `.lib` files (`max_transition` fix, see SRAM Macros below); shared by both versions |
 | **Results and documents** | |
-| `final/` | Submitted run of the base design p5i (`CLOCK_PERIOD` 11.0 ns), FAQ file rules |
+| `final/` | Submitted run of the base design p5n (`CLOCK_PERIOD` 12.5 ns, LibreLane's own SDC), FAQ file rules |
 | `final_overlapped/` | Submitted run of the overlapped version (`ovl_full`), same rules |
-| `docs/design.md` | Design document of the base design (p5i); section 9 puts the overlapped PPA beside it |
+| `docs/design.md` | Design document of the base design (p5n); section 9 puts the overlapped PPA beside it |
 | `docs/signoff/` | Sign-off reports of the submitted run: timing summary, power per corner, Magic DRC, LVS, gate-level results, resolved configuration |
 | `docs/design_overlapped.md` | Design document of the overlapped version |
 | `docs/VERIFICATION_REPORT.md` | Team test plan and results |
@@ -190,8 +188,7 @@ those of the top module and must match `config/config.json`. The overlapped vers
 | Setting | Value | Why |
 |---|---|---|
 | `VERILOG_FILES` | `dir::../rtl/*.v` | every file in `rtl/`; keep only design RTL there (no models, no testbenches) |
-| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 11.0 ns | signed off with +0.517 ns slack: effective period 10.483 ns |
-| `PNR_SDC_FILE`, `SIGNOFF_SDC_FILE` | `sram_reg_v2_pnr_oc.sdc`, `sram_reg_v2_signoff.sdc` | the layout is built for 9.5 ns and signed off at 11.0 ns (`docs/design.md` section 4) |
+| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 12.5 ns | signed off with +2.014 ns slack: effective period 10.486 ns; no custom SDC (`docs/design.md` section 7) |
 | `FP_SIZING`, `DIE_AREA` | absolute, 2000 x 1800 µm | room for the 5 macros (1.05 mm²) and the logic; die area is not part of the PPA area |
 | `FP_MACRO_HORIZONTAL_HALO` / `VERTICAL_HALO` | 50 / 60 µm | keeps cells and routing away from the macro edges |
 | `DESIGN_REPAIR_MAX_WIRE_LENGTH`, `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` | 600 µm | fewer repair buffers |
