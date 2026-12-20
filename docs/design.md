@@ -378,9 +378,11 @@ Typical corner `nom_tt_025C_1v80`. Cycles are the **batch total** of the referen
 
 ## 10. Who did what
 
-| Member | GitHub | Work |
-|---|---|---|
-| TODO | | |
-| TODO | | |
-| TODO | | |
-| TODO | | |
+Each member built the same blocks in both versions: the base design and the overlapped (bonus) version.
+
+| Member | Work |
+|---|---|
+| Mohamed Amir Ahmed | The whole input path up to the PEs: input side, image SRAMs and the AUX SRAM; logic optimisation of these blocks |
+| Anne Omer Ali | Loader and PE; logic optimisation of these blocks |
+| Ahmed Maged Mohamed | Controller and top-level integration; flow configuration and its optimisation; verification (120 custom test cases) |
+| Alaa Tarek Gaber | The whole output path: output stage, quantisers and output side |
