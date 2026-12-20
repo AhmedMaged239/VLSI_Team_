@@ -1,0 +1,4 @@
+# e04: two resets (load, compute) in one test, stalls on both sides
+# stall_in 20/4  stall_out 20/4  start_delay 0  seed 604  reset_at 400/4  reset_at 2500/2
+# jobs: (48,6,234,20) (16,16,245,23) (37,3,128,17)
+

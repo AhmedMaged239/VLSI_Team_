@@ -1,0 +1,4 @@
+# e03: reset while output words drain under 70 % output stalls
+# stall_in 0/1  stall_out 70/3  start_delay 0  seed 603  reset_at 1500/2
+# jobs: (40,2,157,16) (18,5,169,19)
+
