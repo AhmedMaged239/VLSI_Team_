@@ -1,0 +1,4 @@
+# c112: random grader-style test, new seed (3 jobs, random stalls/delay/seed)
+# stall_in 45/15  stall_out 17/5  start_delay 5  seed 63720
+# jobs: (45,9,252,23) (17,3,133,17) (34,2,173,16)
+
