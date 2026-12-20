@@ -159,27 +159,34 @@ module ca_controller (
     // =================================================================================================
     // 4. Interlocks and stream shape (all for the NEXT stream)
     // =================================================================================================
-    // C2: the next stream belongs to the packed one-row last band
-    wire packed_tile   = (output_size[2:0] == 3'd1) && (output_size != 7'd1)
-                       && (tile_row_origin == output_size - 7'd1);
-    // C3: the next stream belongs to the last tile of its band (the packed tile is the only one)
-    wire last_col_tile = (tile_col_origin + 7'd8 >= output_size) || packed_tile;
+    // TIMING (v2): the shape of the NEXT stream depends only on the next-stream state (tile origins,
+    // kernel_row) and the job settings, which change only on an issue or a job accept.  Two issues are
+    // always >= P >= 6 cycles apart (packed: >= K+7 or 7 quiet cycles), so the shape is computed here
+    // combinationally (c_*) and REGISTERED (n_*); n_valid blocks an issue in the one cycle right after a
+    // change, while the registers catch up.  This takes the adders / compares out of the issue path.
+    wire c_packed   = (output_size[2:0] == 3'd1) && (output_size != 7'd1)
+                    && (tile_row_origin == output_size - 7'd1);
+    wire c_last_col = (tile_col_origin + 7'd8 >= output_size) || c_packed;
+    wire [7:0] c_row_need_raw = {1'b0, tile_row_origin} + {3'd0, kernel_row} + (c_packed ? 8'd0 : 8'd7);
+    wire [6:0] c_last_row     = latched_image_size_N - 7'd1;
+    wire [6:0] c_row_need     = (c_row_need_raw > {1'b0, c_last_row}) ? c_last_row : c_row_need_raw[6:0];
+    wire [4:0] c_extra_pos    = (c_last_col && !c_packed) ? {2'd0, output_size[2:0] - 3'd1} : 5'd7;
+    wire [4:0] c_end_pos      = kernel_size - 5'd1 + c_extra_pos;
 
-    // C1: last image row the stream reads (lane 7 = row + 7; packed: all lanes read row + 0)
-    wire [7:0] row_need_raw = {1'b0, tile_row_origin} + {3'd0, kernel_row} + (packed_tile ? 8'd0 : 8'd7);
-    wire [6:0] last_row     = latched_image_size_N - 7'd1;
-    wire [6:0] row_need     = (row_need_raw > {1'b0, last_row}) ? last_row : row_need_raw[6:0];
-    wire       row_ok       = kernel_stored && (image_rows_stored > row_need);
+    reg        n_valid;              // the n_* registers match the current next-stream state
+    reg        packed_tile;          // C2: the next stream belongs to the packed one-row last band
+    reg        last_col_tile;        // C3: ... to the last tile of its band
+    reg  [6:0] row_need;             // C1: last image row the stream reads
+    reg  [4:0] last_pos;             // C3: last window position of the stream
+    reg        last_kernel_row;      // i = K-1
+    reg        band_start;           // first stream of a band (i = 0, C0 = 0)
+    reg        last_band;            // R0 + 8 >= output_size: this band is the last one
+    reg  [6:0] row_base;             // R0 + i
 
+    wire       row_ok           = kernel_stored && (image_rows_stored > row_need);
     // ping-pong: the first stream of a band needs its half free
-    wire band_half        = tile_row_origin[3];                     // 0 = half A, 1 = half B
-    wire buffer_half_free = (kernel_row != 5'd0) || (tile_col_origin != 7'd0) || !half_in_use[band_half];
-
-    // C3: last window position of the stream
-    wire [4:0] extra_pos  = (last_col_tile && !packed_tile) ? {2'd0, output_size[2:0] - 3'd1} : 5'd7;
-    wire [4:0] end_pos    = kernel_size - 5'd1 + extra_pos;
-    wire [4:0] last_pos   = (end_pos < 5'd7) ? 5'd7 : end_pos;
-    wire       last_kernel_row = (kernel_row == kernel_size - 5'd1);
+    wire       band_half        = tile_row_origin[3];                  // 0 = half A, 1 = half B
+    wire       buffer_half_free = !band_start || !half_in_use[band_half];
 
     // I2: the slot of the next stream is free (empty, or sending its last position this cycle)
     wire s0_free   = !s0_act || (s0_v == s0_lp);
@@ -194,10 +201,28 @@ module ca_controller (
                                  : ((gap_cnt >= period) &&
                                     ((gap_cnt[1:0] == period[1:0]) || (gap_cnt >= k_plus_14)));
 
-    wire issue      = job_running && !all_tiles_issued && slot_free && row_ok && buffer_half_free
+    wire issue      = job_running && !all_tiles_issued && n_valid && slot_free && row_ok && buffer_half_free
                     && i4_ok && gap_ok;                             // a new stream is issued
     wire start_tile = issue && (kernel_row == 5'd0);                // ... and it starts a tile
     wire issue_step = s0_act || s1_act || issue;                    // the array is being fed (monitor)
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            n_valid <= 1'b0;  packed_tile <= 1'b0;  last_col_tile <= 1'b0;  row_need <= 7'd0;
+            last_pos <= 5'd7;  last_kernel_row <= 1'b0;  band_start <= 1'b0;  last_band <= 1'b0;
+            row_base <= 7'd0;
+        end else begin
+            n_valid         <= !(issue || (job_state == STATE_IDLE && start));
+            packed_tile     <= c_packed;
+            last_col_tile   <= c_last_col;
+            row_need        <= c_row_need;
+            last_pos        <= (c_end_pos < 5'd7) ? 5'd7 : c_end_pos;
+            last_kernel_row <= (kernel_row == kernel_size - 5'd1);
+            band_start      <= (kernel_row == 5'd0) && (tile_col_origin == 7'd0);
+            last_band       <= (tile_row_origin + 7'd8 >= output_size);
+            row_base        <= tile_row_origin + {2'd0, kernel_row};
+        end
+    end
 
     // step bus from the slots: weights of at most one slot (I1)
     wire wa = s0_act && (s0_v < kernel_size);
@@ -207,9 +232,6 @@ module ca_controller (
         if (!rst_n) begin
             job_state <= STATE_RESET;
             done      <= 1'b0;
-            latched_image_size_N <= 7'd0;  kernel_size  <= 5'd0;  scale_factor <= 8'd0;  shift_amount <= 5'd0;
-            output_size <= 7'd0;  kernel_word_count <= 7'd0;  output_byte_count <= 12'd0;  output_word_count <= 10'd0;
-            period <= 5'd6;  k_plus_14 <= 5'd16;  k_plus_7 <= 5'd9;
             tile_row_origin <= 7'd0;  tile_col_origin <= 7'd0;  kernel_row <= 5'd0;  weight_base <= 8'd0;
             all_tiles_issued <= 1'b0;  next_chain <= 1'b0;  half_in_use <= 2'b00;  band_ready <= 2'b00;
             gap_cnt <= 5'd31;  last_cnt <= 5'd31;  quiet <= 3'd7;
@@ -228,17 +250,6 @@ module ca_controller (
                 STATE_RESET: job_state <= STATE_IDLE;
                 STATE_IDLE:  if (start) begin                           // = job_accept
                                  job_state            <= STATE_RUN;
-                                 latched_image_size_N <= cfg_image_size;
-                                 kernel_size          <= cfg_kernel_size;
-                                 scale_factor         <= cfg_scale;
-                                 shift_amount         <= cfg_shift;
-                                 output_size          <= next_output_size;
-                                 kernel_word_count    <= (next_kernel_area[8:0] + 9'd3) >> 2;   // ceil(K*K/4)
-                                 output_byte_count    <= next_output_bytes;
-                                 output_word_count    <= (next_output_bytes + 12'd3) >> 2;      // ceil(bytes/4)
-                                 period               <= next_period;
-                                 k_plus_14            <= cfg_kernel_size + 5'd14;
-                                 k_plus_7             <= cfg_kernel_size + 5'd7;
                                  // a new job starts with a clean scheduler and empty buffer halves
                                  tile_row_origin <= 7'd0;  tile_col_origin <= 7'd0;
                                  kernel_row      <= 5'd0;  weight_base     <= 8'd0;
@@ -292,17 +303,17 @@ module ca_controller (
             if (issue) begin
                 if (!next_chain) begin
                     s0_act <= 1'b1;  s0_v <= 5'd0;  s0_lp <= last_pos;
-                    s0_row <= tile_row_origin + {2'd0, kernel_row};  s0_c0 <= tile_col_origin;
+                    s0_row <= row_base;  s0_c0 <= tile_col_origin;
                     s0_wb  <= weight_base;
                     s0_first <= (kernel_row == 5'd0);  s0_lastk <= last_kernel_row;  s0_packed <= packed_tile;
                 end else begin
                     s1_act <= 1'b1;  s1_v <= 5'd0;  s1_lp <= last_pos;
-                    s1_row <= tile_row_origin + {2'd0, kernel_row};  s1_c0 <= tile_col_origin;
+                    s1_row <= row_base;  s1_c0 <= tile_col_origin;
                     s1_wb  <= weight_base;
                     s1_first <= (kernel_row == 5'd0);  s1_lastk <= last_kernel_row;  s1_packed <= packed_tile;
                 end
                 next_chain <= !next_chain;
-                if (kernel_row == 5'd0 && tile_col_origin == 7'd0)
+                if (band_start)
                     half_in_use[band_half] <= 1'b1;                     // this band now owns its half
 
                 // advance to the next stream: i, then C0 += 8, then R0 += 8
@@ -312,7 +323,7 @@ module ca_controller (
                     if (last_col_tile) begin                            // last tile of this band
                         tile_col_origin <= 7'd0;
                         tile_row_origin <= tile_row_origin + 7'd8;
-                        if (tile_row_origin + 7'd8 >= output_size)
+                        if (last_band)
                             all_tiles_issued <= 1'b1;                   // last band done
                     end else
                         tile_col_origin <= tile_col_origin + 7'd8;
@@ -329,6 +340,30 @@ module ca_controller (
             // written: the half now holds a finished band (wins over a release in the same cycle)
             if (band_written[0]) band_ready[0] <= 1'b1;
             if (band_written[1]) band_ready[1] <= 1'b1;
+        end
+    end
+
+    // POWER (v5g): the job settings are written only at job_accept (= start in STATE_IDLE), so they sit
+    // on their own gated clock (no hold muxes, no clock toggles while a job runs).
+    wire clk_jcfg;
+    ca_icg u_icg_jcfg (.clk(clk), .en(job_accept), .gclk(clk_jcfg));
+    always @(posedge clk_jcfg or negedge rst_n) begin
+        if (!rst_n) begin
+            latched_image_size_N <= 7'd0;  kernel_size  <= 5'd0;  scale_factor <= 8'd0;  shift_amount <= 5'd0;
+            output_size <= 7'd0;  kernel_word_count <= 7'd0;  output_byte_count <= 12'd0;  output_word_count <= 10'd0;
+            period <= 5'd6;  k_plus_14 <= 5'd16;  k_plus_7 <= 5'd9;
+        end else begin
+            latched_image_size_N <= cfg_image_size;
+            kernel_size          <= cfg_kernel_size;
+            scale_factor         <= cfg_scale;
+            shift_amount         <= cfg_shift;
+            output_size          <= next_output_size;
+            kernel_word_count    <= (next_kernel_area[8:0] + 9'd3) >> 2;   // ceil(K*K/4)
+            output_byte_count    <= next_output_bytes;
+            output_word_count    <= (next_output_bytes + 12'd3) >> 2;      // ceil(bytes/4)
+            period               <= next_period;
+            k_plus_14            <= cfg_kernel_size + 5'd14;
+            k_plus_7             <= cfg_kernel_size + 5'd7;
         end
     end
 

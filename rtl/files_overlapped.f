@@ -1,0 +1,9 @@
+rtl/overlapped/ca_controller.v
+rtl/overlapped/input_side.v
+rtl/overlapped/ca_pe.v
+rtl/overlapped/ca_array.v
+rtl/overlapped/ca_loader.v
+rtl/overlapped/ca_quant.v
+rtl/overlapped/ca_output_stage.v
+rtl/overlapped/ca_output_side.v
+rtl/overlapped/conv_accel.v

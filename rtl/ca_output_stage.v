@@ -71,8 +71,10 @@ module ca_output_stage (
         else if (accept) hold_v <= 1'b0;
         else             hold_v <= top_rv;
     end
-    always @(posedge clk) begin
-        if (top_rv) begin
+    wire clk_hold;                                          // POWER (v5g): ICG instead of a hold mux
+    ca_icg u_icg_hold (.clk(clk), .en(top_rv), .gclk(clk_hold));
+    always @(posedge clk_hold) begin
+        begin
             hold_data <= top_res[191:96];
             hold_r0   <= cur_r0;
             hold_c0   <= cur_c0;
@@ -82,10 +84,36 @@ module ca_output_stage (
 
     wire        s0_v    = top_rv | hold_v;
     wire        s0_half = hold_v;
-    wire [95:0] s0_data = hold_v ? hold_data : top_res[95:0];
+    // TIMING (v3): hold_v selected all 96 data bits of the 4 quantisers (one flop, fan-out ~100, then
+    // the 24x8 multiplier).  Each quantiser lane now has its own copy of hold_v ((* keep *) so synthesis
+    // does not merge the identical copies back into one flop).
+    reg  [3:0]  hold_vq;
+    (* keep *)
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)      hold_vq <= 4'b0000;
+        else if (accept) hold_vq <= 4'b0000;
+        else             hold_vq <= {4{top_rv}};
+    end
+    wire [95:0] s0_data;
+    genvar li;
+    generate
+        for (li = 0; li < 4; li = li + 1) begin : g_s0
+            assign s0_data[24*li +: 24] = hold_vq[li] ? hold_data[24*li +: 24] : top_res[24*li +: 24];
+        end
+    endgenerate
     wire [6:0]  s0_r0   = hold_v ? hold_r0  : cur_r0;
     wire [6:0]  s0_c0   = hold_v ? hold_c0  : cur_c0;
     wire [2:0]  s0_rit  = hold_v ? hold_rit : cur_rit;
+
+    reg        p1_v, p1_half, p2_v, p2_half;
+    reg [6:0]  p1_r0, p1_c0, p2_r0, p2_c0;
+    reg [2:0]  p1_rit, p2_rit;
+    // POWER (v5g): M / s are latched by the controller at the accept edge; the quantisers copy them in
+    // the next cycle only (cfg_ld), and their stages / the position pipeline only when a value moves.
+    reg cfg_ld;
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) cfg_ld <= 1'b0;
+        else        cfg_ld <= accept;
 
     // ---------------- 4 quantisers (2 stages) -------------------------------
     wire [31:0] qword;
@@ -96,15 +124,13 @@ module ca_output_stage (
                 .clk(clk),
                 .acc(s0_data[24*gi +: 24]),
                 .m(m), .s(s),
+                .en_cfg(cfg_ld), .en1(s0_v), .en2(p1_v),
                 .q(qword[8*gi +: 8])
             );
         end
     endgenerate
 
     // ---------------- position pipeline (aligned with the 2 stages) ---------
-    reg        p1_v, p1_half, p2_v, p2_half;
-    reg [6:0]  p1_r0, p1_c0, p2_r0, p2_c0;
-    reg [2:0]  p1_rit, p2_rit;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -116,10 +142,11 @@ module ca_output_stage (
             p2_v <= p1_v;
         end
     end
-    always @(posedge clk) begin
-        p1_half <= s0_half; p1_r0 <= s0_r0; p1_c0 <= s0_c0; p1_rit <= s0_rit;
-        p2_half <= p1_half; p2_r0 <= p1_r0; p2_c0 <= p1_c0; p2_rit <= p1_rit;
-    end
+    wire clk_p1, clk_p2;
+    ca_icg u_icg_p1 (.clk(clk), .en(s0_v), .gclk(clk_p1));
+    ca_icg u_icg_p2 (.clk(clk), .en(p1_v), .gclk(clk_p2));
+    always @(posedge clk_p1) begin p1_half <= s0_half; p1_r0 <= s0_r0; p1_c0 <= s0_c0; p1_rit <= s0_rit; end
+    always @(posedge clk_p2) begin p2_half <= p1_half; p2_r0 <= p1_r0; p2_c0 <= p1_c0; p2_rit <= p1_rit; end
 
     // ---------------- word packer / address / mask (stage 2) ----------------
     // C2: packed tile -> tile row 0, column origin 8*(7-k); otherwise tile row 7-k, column origin C0

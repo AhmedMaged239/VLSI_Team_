@@ -1,0 +1,19 @@
+gate-level simulation of final_sram_reg_p5i_11ns/nl/conv_accel.nl.v (2026-12-20 06:18)
+kit testbench + PDK cell models (FUNCTIONAL, UNIT_DELAY) + PDK SRAM models
+
+public/p1 job 0 (N=16 K=3 M=1 s=0): PASS, 190 cycles
+public/p1: PASS
+public/p2 job 0 (N=20 K=4 M=139 s=18): PASS, 309 cycles
+public/p2: PASS
+public/p3 job 0 (N=32 K=13 M=193 s=22): PASS, 1808 cycles
+public/p3: PASS
+public/p4 job 0 (N=16 K=2 M=176 s=16): PASS, 202 cycles
+public/p4 job 1 (N=40 K=7 M=155 s=20): PASS, 1574 cycles
+public/p4 job 2 (N=16 K=3 M=1 s=0): PASS, 190 cycles
+public/p4: PASS
+public/p5 job 0 (N=24 K=5 M=172 s=19): PASS, 912 cycles
+public/p5: PASS
+public/p6 job 0 (N=64 K=3 M=129 s=17): PASS, 1926 cycles
+public/p6 job 1 (N=64 K=16 M=138 s=22): PASS, 11370 cycles
+public/p6: PASS
+tests passed: 6 of 6

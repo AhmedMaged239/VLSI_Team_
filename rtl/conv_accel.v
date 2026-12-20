@@ -150,6 +150,7 @@ module conv_accel (
   wire         weight_valid, weight_first, weight_last, weight_chain;
   wire [63:0]  pixels_to_array;        // chain A
   wire [63:0]  pixels_b_to_array;      // chain B
+  wire         pixels_active;          // POWER (v11): loader -> array pixel clock window
 
   ca_loader u_loader (
     .clk(clk), .rst_n(rst_n),
@@ -165,7 +166,8 @@ module conv_accel (
     .aux_port1_read_data(aux_port1_read_data),
     .weight_to_array(weight_to_array), .weight_valid(weight_valid),
     .weight_first(weight_first), .weight_last(weight_last), .weight_chain(weight_chain),
-    .pixels_to_array(pixels_to_array), .pixels_b_to_array(pixels_b_to_array)
+    .pixels_to_array(pixels_to_array), .pixels_b_to_array(pixels_b_to_array),
+    .pixels_active(pixels_active)
   );
 
   // ================================================================ 8 x 8 systolic array
@@ -177,6 +179,7 @@ module conv_accel (
     .weight_to_array(weight_to_array), .weight_valid(weight_valid),
     .weight_first(weight_first), .weight_last(weight_last), .weight_chain(weight_chain),
     .pixels_to_array(pixels_to_array), .pixels_b_to_array(pixels_b_to_array),
+    .pixels_active(pixels_active),
     .result_row(result_row), .result_row_valid(result_row_valid)
   );
 
@@ -204,10 +207,15 @@ module conv_accel (
   genvar bank;
   generate
     for (bank = 0; bank < 4; bank = bank + 1) begin : g_img
+      // POWER (v11): each SRAM port clock runs only in the cycles that port is used (enable = !csb)
+      wire clk_img0, clk_img1;
+      ca_icg u_icg_img0 (.clk(clk), .en(input_side_image_write_enable[bank] | loader_port0_read_enable[bank]),
+                         .gclk(clk_img0));
+      ca_icg u_icg_img1 (.clk(clk), .en(loader_port1_read_enable[bank]), .gclk(clk_img1));
       sky130_sram_1kbyte_1rw1r_32x256_8 u_img (
         // port 0: input-side write, or the loader's second read (the input side never writes a bank
         // whose port 0 the loader uses, because that read enable is its p0_busy)
-        .clk0  (clk),
+        .clk0  (clk_img0),
         .csb0  (~(input_side_image_write_enable[bank] | loader_port0_read_enable[bank])),
         .web0  (~input_side_image_write_enable[bank]),
         .wmask0(input_side_image_write_mask[4*bank +: 4]),
@@ -216,7 +224,7 @@ module conv_accel (
         .din0  (input_side_image_write_data[32*bank +: 32]),
         .dout0 (image_bank_port0_read_data[32*bank +: 32]),
         // port 1: loader reads
-        .clk1  (clk),
+        .clk1  (clk_img1),
         .csb1  (~loader_port1_read_enable[bank]),
         .addr1 (loader_port1_read_address[8*bank +: 8]),
         .dout1 (image_bank_port1_read_data[32*bank +: 32])
@@ -225,9 +233,12 @@ module conv_accel (
   endgenerate
 
   // ================================================================ AUX (kernel + output band halves)
+  wire clk_aux0, clk_aux1;
+  ca_icg u_icg_aux0 (.clk(clk), .en(input_side_kernel_write_enable | output_stage_write_enable), .gclk(clk_aux0));
+  ca_icg u_icg_aux1 (.clk(clk), .en(aux_port1_read_enable), .gclk(clk_aux1));
   sky130_sram_2kbyte_1rw1r_32x512_8 u_aux (
     // port 0: kernel writes (kernel phase) or output-stage writes; only ever writes
-    .clk0  (clk),
+    .clk0  (clk_aux0),
     .csb0  (~(input_side_kernel_write_enable | output_stage_write_enable)),
     .web0  (1'b0),
     .wmask0(input_side_kernel_write_enable ? 4'hF : output_stage_write_mask),
@@ -236,7 +247,7 @@ module conv_accel (
     .din0  (input_side_kernel_write_enable ? input_side_kernel_write_data : output_stage_write_data),
     .dout0 (aux_port0_read_data),
     // port 1: weight reads (priority) / output-side reads
-    .clk1  (clk),
+    .clk1  (clk_aux1),
     .csb1  (~aux_port1_read_enable),
     .addr1 (aux_port1_read_address),
     .dout1 (aux_port1_read_data)

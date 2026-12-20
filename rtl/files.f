@@ -1,3 +1,4 @@
+rtl/ca_icg.v
 rtl/ca_controller.v
 rtl/input_side.v
 rtl/ca_pe.v

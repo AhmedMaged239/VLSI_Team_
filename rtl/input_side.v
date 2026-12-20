@@ -195,28 +195,69 @@ module ca_input_side (
     reg  [1:0]  pixel_bank;              // bank that the current pixel belongs to
     reg  [7:0]  pixel_addr;              // word address that the current pixel belongs to
     integer     byteIdx;                 // which of the 4 bytes of in_data is being placed (0..3)
+
+    // TIMING (v2): the old walk compared a serially incremented column with cfg_n - 1 for every byte,
+    // so the path ran latched N -> subtract -> 4 x (compare, 7-bit increment, mux) -> queue.  Here every
+    // per-byte value is computed in parallel from registers:
+    //   nm1           = N - 1, registered (N is latched one cycle after accept; the first image word
+    //                   comes at least one kernel word later, so nm1 is valid in time)
+    //   col_plus[i]   = ColOfPixel + i,  row_end[i] = (col_plus[i] == nm1)
+    //   at most one row end per stream word (rows have >= 16 pixels): after it, byte i sits at column
+    //   i - wpos - 1 of row RowOfPixel + 1.
+    // The result is identical, cycle for cycle, to the old walk.
+    reg  [6:0]  nm1;                     // N - 1 (registered)
+    reg  [6:0]  col_plus [0:3];          // ColOfPixel + i
+    reg  [3:0]  row_end;                 // byte i closes the row (if no row ended earlier in this word)
+    wire        last_row  = (RowOfPixel == nm1);
+    wire [6:0]  row_inc   = RowOfPixel + 7'd1;
+    wire [1:0]  bank_cur  = RowOfPixel[1:0] + {RowOfPixel[2], 1'b0};
+    wire [1:0]  bank_next = row_inc[1:0]    + {row_inc[2], 1'b0};
+    reg         wrapped;                 // a row ended at an earlier byte of this word
+    reg  [1:0]  wpos;                    // byte index of that row end
+    reg  [6:0]  cur_col;                 // column of the pixel in byte i
+    reg  [6:0]  cur_row;                 // row of the pixel in byte i
+    reg         cur_end;                 // the pixel in byte i is the last of its row
+    reg  [2:0]  ntaken;                  // pixels placed by this word
+
+    always @(posedge clk) nm1 <= cfg_n - 7'd1;
+
+    integer pi;
+    always @(*) begin
+        for (pi = 0; pi < 4; pi = pi + 1) begin
+            col_plus[pi] = ColOfPixel + pi[6:0];
+            row_end[pi]  = (col_plus[pi] == nm1);
+        end
+    end
+
     always @(*) begin
         // start from the current register values (the state before this stream word)
-        // so if old pixels that not form a word will complete on them 
         next_assemblyReg_v    = assemblyReg_v;
         next_assemblyReg_bank = assemblyReg_bank;
         next_assemblyReg_addr = assemblyReg_addr;
         next_assemblyReg_data = assemblyReg_data;
         next_assemblyReg_mask = assemblyReg_mask;
-        next_RowOfPixel       = RowOfPixel;
-        next_ColOfPixel       = ColOfPixel;
         next_image_done       = image_done;
-        // no flushes yet; defaults also avoid latches in synthesis
         flush0_valid = 1'b0; flush1_valid = 1'b0; flush0 = 47'd0; flush1 = 47'd0;
         pixel_bank = 2'd0; pixel_addr = 8'd0;
+        wrapped = 1'b0; wpos = 2'd0; ntaken = 3'd0;
+        cur_col = 7'd0; cur_row = 7'd0; cur_end = 1'b0;
 
         for (byteIdx = 0; byteIdx < 4; byteIdx = byteIdx + 1) begin
-            // only real image pixels: the bytes after the last pixel of the image (zero padding
-            // in the last stream word) are ignored
             if (!next_image_done) begin
-                // where this pixel lives in SRAM (bit selections and a 2-bit add, no multiplier)
-                pixel_bank = next_RowOfPixel[1:0] + {next_RowOfPixel[2], 1'b0};  // (y + 2*(y>>2)) & 3
-                pixel_addr = {next_RowOfPixel[5:2], next_ColOfPixel[5:2]};   // (y>>2)*16 + (x>>2)
+                // position of this pixel (parallel values, selected by "a row ended earlier")
+                if (!wrapped) begin
+                    cur_col    = col_plus[byteIdx];
+                    cur_row    = RowOfPixel;
+                    cur_end    = row_end[byteIdx];
+                    pixel_bank = bank_cur;
+                end else begin
+                    cur_col    = byteIdx[6:0] - {5'd0, wpos} - 7'd1;
+                    cur_row    = row_inc;
+                    cur_end    = 1'b0;
+                    pixel_bank = bank_next;
+                end
+                pixel_addr = {cur_row[5:2], cur_col[5:2]};
+                ntaken     = ntaken + 3'd1;
 
                 // assembly register empty: this pixel opens a new SRAM word at its bank/address
                 if (!next_assemblyReg_v) begin
@@ -228,35 +269,43 @@ module ca_input_side (
                 end
 
                 // put the pixel into byte (x & 3) of the word and mark that byte as filled
-                next_assemblyReg_data[8*next_ColOfPixel[1:0] +: 8] = in_data[8*byteIdx +: 8];
-                next_assemblyReg_mask[next_ColOfPixel[1:0]]        = 1'b1;
+                next_assemblyReg_data[8*cur_col[1:0] +: 8] = in_data[8*byteIdx +: 8];
+                next_assemblyReg_mask[cur_col[1:0]]        = 1'b1;
 
-                // flush when the word is full (x & 3 == 3) or the row ends (x == N-1):
-                // the word becomes one masked SRAM write; RowEnd is set when it closes the row
-                if (next_ColOfPixel[1:0] == 2'd3 || next_ColOfPixel == cfg_n - 7'd1) begin //last pix in the word or last pixel in the row
-                    if (!flush0_valid) begin                // first flush of this stream word
+                // flush when the word is full (x & 3 == 3) or the row ends (x == N-1)
+                if (cur_col[1:0] == 2'd3 || cur_end) begin
+                    if (!flush0_valid) begin
                         flush0_valid = 1'b1;
-                        flush0 = {(next_ColOfPixel == cfg_n - 7'd1), next_assemblyReg_mask,
+                        flush0 = {cur_end, next_assemblyReg_mask,
                                   next_assemblyReg_data, next_assemblyReg_addr, next_assemblyReg_bank};
-                    end else begin                          // second flush (at most 2 per word)
+                    end else begin
                         flush1_valid = 1'b1;
-                        flush1 = {(next_ColOfPixel == cfg_n - 7'd1), next_assemblyReg_mask,
+                        flush1 = {cur_end, next_assemblyReg_mask,
                                   next_assemblyReg_data, next_assemblyReg_addr, next_assemblyReg_bank};
                     end
-                    next_assemblyReg_v = 1'b0;              // register is free for the next pixel
+                    next_assemblyReg_v = 1'b0;
                 end
 
                 // last pixel of the image (row N-1, column N-1): the bytes after it are padding
-                if (next_ColOfPixel == cfg_n - 7'd1 && next_RowOfPixel == cfg_n - 7'd1)
+                if (cur_end && last_row)
                     next_image_done = 1'b1;
 
-                // move to the next pixel position: next column, or column 0 of the next row
-                if (next_ColOfPixel == cfg_n - 7'd1) begin
-                    next_ColOfPixel = 7'd0;
-                    next_RowOfPixel = next_RowOfPixel + 7'd1; // move to the next row
-                end else
-                    next_ColOfPixel = next_ColOfPixel + 7'd1; // move to the next column in the same row
+                if (cur_end) begin
+                    wrapped = 1'b1;
+                    wpos    = byteIdx[1:0];
+                end
             end
+        end
+    end
+
+    // next pixel position after this word
+    always @(*) begin
+        if (wrapped) begin
+            next_RowOfPixel = row_inc;
+            next_ColOfPixel = (next_image_done && !image_done) ? 7'd0 : {5'd0, 2'd3 - wpos};
+        end else begin
+            next_RowOfPixel = RowOfPixel;
+            next_ColOfPixel = ColOfPixel + {4'd0, ntaken};
         end
     end
 

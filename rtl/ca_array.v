@@ -47,6 +47,7 @@ module ca_array (
     // right edge (from ca_loader): lane r at bits 8r+7 .. 8r
     input  wire [63:0]  pixels_to_array,    // chain A
     input  wire [63:0]  pixels_b_to_array,  // chain B
+    input  wire         pixels_active,      // POWER (v11): pixel registers clocked only in this window
     // bottom edge outputs (to ca_output_stage): PE(7, c) result at bits 24c+23 .. 24c
     output wire [191:0] result_row,
     output wire         result_row_valid
@@ -94,10 +95,33 @@ module ca_array (
 
     assign result_row_valid = dr_active && !dr_pc[0];           // even pc
 
+    // POWER (v11): one registered copy of the pixel-activity flag per array row (short wires, fan-out 8)
+    (* keep *) reg [7:0] row_pix_en;
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) row_pix_en <= 8'd0;
+        else        row_pix_en <= {8{pixels_active}};
+
     // ================================================================ the 8 x 8 PEs
     genvar r, c;
     generate
         for (r = 0; r < 8; r = r + 1) begin : g_row
+            // POWER (v5h): one set of clock gates per row, shared by the row's 8 PEs (all 8 PEs of a row
+            // hold the same valid / last bits, so the enables are taken from column 0):
+            //   ctl = the row's valid_in, acc = its valid_out, res = finish (valid_out & last_out) or shift,
+            //   pix = the loader's activity window.  Same enables as the per-PE gates of v5g.
+            wire en_ctl_r;
+            if (r == 0) begin : g_en0
+                assign en_ctl_r = weight_valid;
+            end else begin : g_enr
+                assign en_ctl_r = v_bus[8*(r-1)];
+            end
+            wire en_acc_r = v_bus[8*r];
+            wire en_res_r = (v_bus[8*r] & l_bus[8*r]) | row_shift[r];
+            wire clk_ctl_r, clk_pix_r, clk_acc_r, clk_res_r;
+            ca_icg u_icg_ctl (.clk(clk), .en(en_ctl_r),      .gclk(clk_ctl_r));
+            ca_icg u_icg_pix (.clk(clk), .en(row_pix_en[r]), .gclk(clk_pix_r));
+            ca_icg u_icg_acc (.clk(clk), .en(en_acc_r),      .gclk(clk_acc_r));
+            ca_icg u_icg_res (.clk(clk), .en(en_res_r),      .gclk(clk_res_r));
             for (c = 0; c < 8; c = c + 1) begin : g_col
                 localparam I = r * 8 + c;
 
@@ -137,6 +161,7 @@ module ca_array (
                     .chain_in(ch_in),
                     .pixel_in(p_in), .pixel_b_in(pb_in),
                     .result_in(res_in), .shift(row_shift[r]),
+                    .clk_ctl(clk_ctl_r), .clk_pix(clk_pix_r), .clk_acc(clk_acc_r), .clk_res(clk_res_r),
                     .weight_out(w_bus[8*I +: 8]), .valid_out(v_bus[I]),
                     .first_out(f_bus[I]), .last_out(l_bus[I]),
                     .chain_out(ch_bus[I]),
@@ -149,4 +174,4 @@ module ca_array (
 
     // ---- outputs: result registers of row 7 (PE 56 .. 63)
     assign result_row = res_bus[1535:1344];
-endmodule
+endmodule
