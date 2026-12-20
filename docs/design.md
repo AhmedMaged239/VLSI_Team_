@@ -14,9 +14,9 @@ CMPG307 VLSI course project, Fall 2026. Convolution accelerator built around an 
 | Interfaces | 32-bit valid/ready input and output streams (4 pixels per word); `start`/`ready`/`done`; configuration sampled on accept |
 | Memory | 5 PDK SRAM macros, **6 KB of the 8 KB limit** |
 | Process / flow | sky130A, `sky130_fd_sc_hd`, LibreLane 3.0.14, typical corner |
-| Clock | `CLOCK_PERIOD` 25 ns; effective 19.571 ns **[run: c2chain_e]** |
-| Reference workload | **13,291 cycles** (N=64/K=3: 1,924; N=64/K=16: 11,367) |
-| PPA [run: c2chain_e] | time 0.260 ms, area 1.752 mm², power 28.58 mW, energy 7.43 µJ (section 7) |
+| Clock | `CLOCK_PERIOD` 18 ns; effective 11.663 ns **[run: final_v3]** |
+| Reference workload | **13,288 cycles** (N=64/K=3: 1,919; N=64/K=16: 11,369) |
+| PPA [run: final_v3] | time 0.155 ms, area 1.769 mm², power 27.03 mW, energy 4.19 µJ (section 7) |
 | Overlapped version (bonus) | 11,487 batch cycles, 0.2905 ms, 1.986 mm², 29.08 mW: see section 9 |
 
 ```
@@ -31,7 +31,7 @@ CMPG307 VLSI course project, Fall 2026. Convolution accelerator built around an 
                                                                    out_data / out_valid / out_ready
 ```
 
-**Changes against the first team design (run `team_bb2`, 20,767 cycles):** C1 per-kernel-row interlock, C2 packed last band, C3 short last-column tiles, two pixel chains, and a log-depth bank-port allocator. They are described in section 2.7. Together they cut the reference workload by 36 % and the time by 36 % (0.408 → 0.260 ms).
+**Changes against the first team design (run `team_bb2`, 20,767 cycles):** C1 per-kernel-row interlock, C2 packed last band, C3 short last-column tiles, two pixel chains, a log-depth bank-port allocator, registered SRAM reads in the loader (v3), and clock gating with timing-driven placement in the flow. They are described in section 2.7. Together they cut the reference workload by 36 % (20,767 → 13,288 cycles), the time by 62 % (0.408 → 0.155 ms) and the energy by 69 % (13.56 → 4.19 µJ).
 
 ---
 
@@ -121,7 +121,7 @@ There is no special mode. Any K from 2 to 16 uses the same schedule: the kernel 
 | Block | File | Function |
 |---|---|---|
 | Input side | `rtl/input_side.v` (`ca_input_side`) | Takes the stream (kernel words, then image words). Kernel → AUX unchanged. Image pixels are re-aligned with a 32-bit assembly register into row-aligned masked writes (bank map of section 2.4); a 2-entry write queue absorbs the cycles when the loader owns port 0 or a word produces two writes. `in_ready` holds the stream while the queue cannot drain. Counts `rows_done`. N=64 never stalls. |
-| Loader | `rtl/ca_loader.v` | A 7-stage delay chain of 44-bit steps (chain A field, chain B field, weight field) creates the skew: lane r of each chain uses the step r cycles old; the weight path uses stage 7. **16 pixel lanes** (chain A lanes 0–7, chain B lanes 8–15): SRAM read every 4 pixels, byte select, 0 outside the image; in a packed (C2) stream lane r reads column +8r of the same row. **Bank-port allocation** in log-depth one-hot logic: per bank, lowest requesting lane → port 1, second-lowest → port 0 (`p0_busy` to the input side). Weight fetcher reads AUX every 4 weights. |
+| Loader | `rtl/ca_loader.v` | A 7-stage delay chain of 44-bit steps (chain A field, chain B field, weight field) creates the skew: lane r of each chain uses the step r cycles old; the weight path uses stage 7. **16 pixel lanes** (chain A lanes 0–7, chain B lanes 8–15): SRAM read every 4 pixels, byte select, 0 outside the image; in a packed (C2) stream lane r reads column +8r of the same row. **Bank-port allocation** in log-depth one-hot logic: per bank, lowest requesting lane → port 1, second-lowest → port 0. **Registered SRAM reads (v3):** the allocation result (SRAM enables and addresses, `p0_busy` to the input side) is registered, and the raw SRAM words are captured in enable-gated registers before the lane byte multiplexers, so every SRAM pin is driven by, and every SRAM output feeds, a flip-flop. Weight fetcher reads AUX every 4 weights, with the same 2 extra cycles so weights and pixels stay aligned. |
 | Array | `rtl/ca_array.v`, `rtl/ca_pe.v` | 64 PEs, each with a chain-A and a chain-B pixel register; the weight's `chain` bit travels down with it. **Downward drain:** finished sums hold, then shift down 7 times (every 2 cycles); exit k = array row 7−k on `result_row`. Shifts only reach rows that still hold old sums, so the last MACs of two tiles may be ≥ 16 cycles apart (rule I4). |
 | Output stage | `rtl/ca_output_stage.v`, `rtl/ca_quant.v` | Each exit row: columns 0–3 then 4–7 through 4 two-stage quantisers, `min((acc·M + 2^(s−1)) >> s, 255)`. Two masked 32-bit AUX writes per row; tracks the tile walk itself (no tags in the array); for a packed tile (C2), exit k is output row R0, columns 8·(7−k) .. +7. `band_done` after the last write of a band. |
 | Output side | `rtl/ca_output_side.v` | Reads finished bands row by row (one AUX read per cycle when port 1 is free). An 8-byte aligner joins rows back to back into row-major output words (last word zero-padded). Respects `out_ready` stalls; `band_free` releases a half; `all_sent` ends the job. |
@@ -135,37 +135,39 @@ There is no special mode. Any K from 2 to 16 uses the same schedule: the kernel 
 | **C3** short last-column tiles | In the last tile of a band only c = ((No−1) mod 8) + 1 columns are real, so a stream needs positions 0 .. max(K−1+(No−1) mod 8, 7) only | a short stream reads in a subset of a full stream's cycles, so I7 still holds | fewer positions for the last-column tiles |
 | **Two pixel chains** | Kernel rows alternate chains A/B; a new stream every P cycles instead of every K+7 (section 2.1) | same per-stream timing as one chain; I1/I2/I4/I7 keep the weight lane, the slots, the drain and the banks consistent | K=16: 256 instead of 368 cycles per tile; +9 flip-flops per PE (pixel B 8 + chain 1) |
 | **Log-depth port allocation** | The loader's per-bank choice of the lowest and second-lowest of 16 requesting lanes is done with one-hot "no lower lane requests" terms (an OR tree, depth ≈ log₂16), instead of a serial counting loop (depth 16) | exactly the same function: the same lane gets each port in every case (identical cycle counts in RTL and GLS) | the `in_ready` path (via `p0_busy`) went from −0.192 ns to +5.429 ns slack |
+| **Registered SRAM reads (v3)** | In the loader, the bank-port allocation result is registered (stage D2) and the raw SRAM words are captured in registers (enabled only after a read, so they are clock-gated); the lane multiplexers run in the next cycle (stage D3). The AUX weight word is captured the same way | pixels and weights both move 2 cycles later, so they stay aligned; the same lanes read the same words (6 / 6 public tests in RTL and GLS, cycle counts within 3 cycles) | the SRAM-output path now ends at a register; effective period 16.04 → 11.66 ns at the same 18 ns clock; +613 flip-flops; estimated power 36.3 → 27.0 mW |
+| **Flow: clock gating, timing-driven placement** | `SYNTH_CLOCKGATE_MIN_WIDTH` 8 with the `dlclkp` ICG (36 gates); `PL_TIMING_DRIVEN`; hold margins 0.45 / 0.40 ns; clock 25 → 18 ns | configuration only; all checks clean | less clock power; shorter critical paths |
 
-Cycles of the reference workload: 20,767 (first design) → 17,588 (C1+C2+C3) → **13,291** (+ two chains). The full run history is in section 7.
+Cycles of the reference workload: 20,767 (first design) → 17,588 (C1+C2+C3) → 13,291 (+ two chains) → **13,288** (v3: +2 cycles of latency per job, 3 fewer cycles in total from a slightly different stream timing). The full run history is in section 7.
 
 ---
 
 ## 3. Flip-flop count per block
 
-Source: the sequential cells of the submitted netlist (`final/nl`, run **c2chain_e**, **6,009** in total), counted per block from the instance hierarchy names, and the design count of each block's RTL. The flow removes constant and unused bits, so the netlist counts are lower than the RTL counts.
+Source: the sequential cells of the netlist of run **v3_18** (**6,622** in total, plus 36 clock-gating cells), counted per block from the register names, and the design count of each block's RTL. The flow removes constant and unused bits, so the netlist counts are lower than the RTL counts. Only the loader changed against run c2chain_e (6,009); its count is the total minus the unchanged blocks.
 
 | Block | Instances | RTL FF per instance | Netlist FF total | What it stores |
 |---|---|---|---|---|
 | `ca_pe` (+ array drain) | 64 | 76 | **4,201** | weight 8 + valid/first/last/chain 4 + pixel A 8 + pixel B 8 + acc 24 + result 24; drain controller: active 1 + pulse counter 4 |
-| `ca_loader` | 1 | 971 | 930 | step delay chain (7 x 44 bits), 16 lanes (32-bit word + 7 control), weight word + control (39) |
+| `ca_loader` | 1 | 1,557 | 1,543 | step delay chain (7 x 44 bits), 16 lanes (32-bit word + 7 control), registered allocation (SRAM enables and addresses + lane control), SRAM capture registers (2 x 128), weight word + control |
 | `ca_output_stage` + 4 x `ca_quant` | 1 + 4 | 147 + 4 x 40 | 307 | tile walk, hold register for columns 4–7, 2-stage pipeline tags; quantiser product stage 32 + result 8 |
 | `ca_controller` | 1 | 241 | 228 | FSM + done 3, job settings and derived values 76, scheduler 44, two stream slots 2 x 36, registered step 44, band_ready 2 |
 | `ca_input_side` | 1 | 212 | 212 | kernel count 7, image position 14 + done 1, assembly register 47, write queue 2 x 47 + 2, AUX write register 39, `rows_done` 7, `kernel_done` 1 |
 | `ca_output_side` | 1 | 131 | 131 | read position 11 + flags 6, band_free 2, aligner 64 + count 5, output register 33, word count 10 |
-| **Total** | | | **6,009** | 70 % of it is the PE array |
+| **Total** | | | **6,622** | 63 % of it is the PE array |
 
-The second pixel chain costs 9 flip-flops per PE (576 in the array). The loader roughly doubled (8 → 16 lanes, 26 → 44-bit steps).
+The second pixel chain costs 9 flip-flops per PE (576 in the array). The loader roughly doubled for the two chains (8 → 16 lanes, 26 → 44-bit steps), and the registered SRAM reads of v3 added 613 more.
 
 ---
 
 ## 4. Macros and capacity
 
-5 macros, **6 KB in total** (limit 8 KB): 4 x `sky130_sram_1kbyte_1rw1r_32x256_8` + 1 x `sky130_sram_2kbyte_1rw1r_32x512_8`. Macro area 1.047 mm² **[run: c2chain_e]**.
+5 macros, **6 KB in total** (limit 8 KB): 4 x `sky130_sram_1kbyte_1rw1r_32x256_8` + 1 x `sky130_sram_2kbyte_1rw1r_32x512_8`. Macro area 1.047 mm² **[run: final_v3]**.
 - Simulation uses each macro's own Verilog model from the PDK.
 - Power pins are connected by the flow (`PDN_MACRO_CONNECTIONS`).
 - Placement (µm): `g_img[0..2]` at (100,70), (680,70), (1260,70); `g_img[3]` at (900,1232); `u_aux` at (100,1213); all orientation N. Halos 50 µm (H) / 60 µm (V).
 
-**Flow configuration** (`config/config.json`, run c2chain_e): die 2000 x 1800 µm, `PL_TARGET_DENSITY_PCT` 45, `CLOCK_PERIOD` 25 ns, max wire length 400 µm (placement and post-GRT repair), antenna repair on with `DRT_ANTENNA_REPAIR_ITERS` 10, `GRT_ALLOW_CONGESTION` true, delay cells excluded, generic LibreLane SDC (nothing changed). The die and density were raised from 1900 x 1700 / 50 when the two-chain design no longer routed (section 7).
+**Flow configuration** (`config/config.json`, run final_v3): die 2000 x 1800 µm, `PL_TARGET_DENSITY_PCT` 45, `CLOCK_PERIOD` 18 ns, max wire length 400 µm (placement and post-GRT repair), hold slack margins 0.45 / 0.40 ns (placement / global routing), antenna repair on with `DRT_ANTENNA_REPAIR_ITERS` 20, `GRT_ALLOW_CONGESTION` true, `PL_TIMING_DRIVEN` true, clock gating (`SYNTH_CLOCKGATE_MIN_WIDTH` 8, ICG `sky130_fd_sc_hd__dlclkp_1`), delay cells excluded, generic LibreLane SDC (nothing changed). The die and density were raised from 1900 x 1700 / 50 when the two-chain design no longer routed (section 7).
 
 ---
 
@@ -173,7 +175,7 @@ The second pixel chain costs 9 flip-flops per PE (576 in the array). The loader 
 
 All checks run: Magic DRC, KLayout DRC, LVS, antenna, XOR.
 
-| Check | Result [run: c2chain_e] |
+| Check | Result [run: final_v3] |
 |---|---|
 | Magic DRC | 0 (with the SRAM black-box waiver below) |
 | KLayout DRC (full GDS, SRAMs included) | 0 |
@@ -203,7 +205,12 @@ All checks run: Magic DRC, KLayout DRC, LVS, antenna, XOR.
 - "cell … placed on top of itself" (duplicate contacts in the vendor GDS);
 - `[EST] Missing route to pin` from the post-global-route resizer steps (detailed routing completes every route; disconnected pins = 0).
 
-**Open (not a named check):** max slew / cap / fanout reports of 2,901 / 182 / 220 **[run: c2chain_e]**, mostly the SRAM `dout` pins (vendor `max_capacitance` 0.0276 pF), long buffered nets and antenna diodes counted as fanout.
+**Open (not a named check):** max slew / cap / fanout reports of 557 / 146 / 177 at the max-RC corner (350 / 139 / 177 at nom) **[run: final_v3]**:
+- cap: 133 of 146 are SRAM `dout` pins (vendor `max_capacitance` 0.0276 pF, about 100 µm of wire); the others are clock buffers;
+- slew: long nets, antenna diodes on them (81), and SRAM address pins (vendor limit 0.5 ns, section 6);
+- fanout: mostly clock-tree buffers driving 16 sinks (limit 10).
+
+**Reduction tried:** run v3_18x raised the slew/cap repair margins (`DESIGN_REPAIR_MAX_SLEW_PCT` / `_CAP_PCT` 40, `GRT_DESIGN_REPAIR_MAX_SLEW_PCT` / `_CAP_PCT` 30). It cut the reports to 381 / 124 / 157, but time and energy were about 1 % worse, so the submitted run keeps the default margins. Earlier, the max wire length of 400 µm (team_bb2) and the faster clock cut them from 2,901 / 182 / 220 (c2chain_e).
 
 ---
 
@@ -215,24 +222,24 @@ The shipped SRAM `.lib` files give `addr0`, `addr1` and `wmask0` a max_transitio
 
 ## 7. PPA of the current run
 
-**[run: c2chain_e]**, typical corner `nom_tt_025C_1v80`; cycles from simulation of the reference workload (`tests/public/p6`), identical in RTL and gate-level simulation.
+**[run: final_v3]**, typical corner `nom_tt_025C_1v80`; cycles from simulation of the reference workload (`tests/public/p6`), identical in RTL and gate-level simulation.
 
 | Quantity | Formula | Value |
 |---|---|---|
-| `CLOCK_PERIOD` | config | 25 ns |
-| Worst setup slack | `timing__setup__ws__corner:nom_tt_025C_1v80` | +5.429 ns |
-| **Clock period** | 25 − 5.429 | **19.571 ns** (51.1 MHz) |
-| Cycles | N=64/K=3 + N=64/K=16 | 1,924 + 11,367 = **13,291** |
-| **Time** | cycles x period | **0.260 ms** |
-| Std-cell area | `design__instance__area__stdcell` | 0.7044 mm² (94,958 cells, 6,009 sequential) |
+| `CLOCK_PERIOD` | config | 18 ns |
+| Worst setup slack | `timing__setup__ws__corner:nom_tt_025C_1v80` | +6.337 ns |
+| **Clock period** | 18 − 6.337 | **11.663 ns** (85.7 MHz) |
+| Cycles | N=64/K=3 + N=64/K=16 | 1,919 + 11,369 = **13,288** |
+| **Time** | cycles x period | **0.155 ms** |
+| Std-cell area | `design__instance__area__stdcell` | 0.7214 mm² (102,054 cells, 6,622 sequential) |
 | Macro area | `design__instance__area__macros` | 1.0474 mm² |
-| **Area** | sum | **1.752 mm²** |
-| Power | `power__total` | **28.58 mW** (internal 23.11, switching 5.41, leakage 0.06) |
-| **Energy** | power x time | **7.43 µJ** |
-| Hold slack | nom tt | +0.101 ns |
-| Utilisation | `design__instance__utilization` | 49.6 % (die 2000 x 1800 µm) |
+| **Area** | sum | **1.769 mm²** |
+| Power | `power__total` | **27.03 mW** (internal 22.18, switching 4.80, leakage 0.06) |
+| **Energy** | power x time | **4.19 µJ** |
+| Hold slack | worst of the three corners (max RC) | +0.130 ns |
+| Utilisation | `design__instance__utilization` | 50.1 % (die 2000 x 1800 µm) |
 
-**Critical path:** `latched_image_size_N` register → loader bank-port allocation → `p0_busy` → input-side queue → output port `in_ready`: arrival 14.32 ns + 5 ns output delay (20 % of the period, generic SDC), slack 5.43 ns. Next: SRAM `g_img[0]` read (falling-edge launch) → loader register, slack 5.95 ns.
+**Critical path:** SRAM `g_img[0]` port 0 read → loader capture register `img_p0_q`. The SRAM output comes after the falling clock edge, so this path has half a period: effective period = 9 + 2.66 ns. Port 0's pins are on the macro's bottom edge, which faces the die edge, so the route goes around the macro (about 1.8 mm through 7 buffers, about 2 ns). Next: `g_img[1]` port 0 (11.52 ns), AUX → weight word (11.24 ns), input-side pixel walk (11.16 ns), PE multiply-add (11.0 ns). A shorter clock does not help: at 17 ns (run v3_17) the PE path became the limit and the effective period was 11.71 ns.
 
 ### PPA history
 
@@ -242,18 +249,22 @@ The shipped SRAM `.lib` files give `addr0`, `addr1` and `wmask0` a max_transitio
 | team_bb2 | max wire length 400 + antenna repair | 19.645 | 20,767 | 0.408 | 1.662 | 33.24 | 13.56 | all 0 |
 | c123_antfix2 | + C1, C2, C3; antenna repair iterations 10 | 18.770 | 17,588 | 0.330 | 1.664 | 24.99 | 8.25 | all 0 |
 | c2chain_d | + two pixel chains; die 2000 x 1800, density 45 | 25.192 | 13,291 | 0.335 | 1.749 | 33.48 | 11.21 | setup −0.192 ns (`in_ready`) |
-| **c2chain_e** | + log-depth bank-port allocation | **19.571** | **13,291** | **0.260** | **1.752** | **28.58** | **7.43** | **all 0** |
+| c2chain_e | + log-depth bank-port allocation | 19.571 | 13,291 | 0.260 | 1.752 | 28.58 | 7.43 | all 0 |
+| cgtd_22b | + clock gating, timing-driven placement, hold margins 0.3 / 0.25; clock 22 | 17.77 | 13,291 | 0.236 | 1.728 | 29.40 | 6.95 | all 0 |
+| cgtd_18 | clock 18, hold margins 0.45 / 0.40, antenna iterations 20 | 16.04 | 13,291 | 0.213 | 1.753 | 36.30 | 7.74 | all 0 |
+| v3_18 | + registered SRAM reads in the loader | 11.662 | 13,288 | 0.155 | 1.769 | 27.03 | 4.19 | all 0 |
+| **final_v3** | the same RTL and settings from `config/config.json` (submitted) | **11.663** | **13,288** | **0.155** | **1.769** | **27.03** | **4.19** | **all 0** |
 
-Runs not listed: `c123_full` and `c123_antfix` (C1+C2+C3 with 2 and 3 antenna violations, fixed by more antenna repair iterations in c123_antfix2), and `c2chain`, `c2chain_b`, `c2chain_c` (two chains at die 1900 x 1700, density 50: global-routing failure, congestion, then detailed routing stuck at 9–10 shorts; fixed by `GRT_ALLOW_CONGESTION` and the larger die / lower density of c2chain_d).
+Runs not listed: `c123_full` and `c123_antfix` (C1+C2+C3 with 2 and 3 antenna violations, fixed by more antenna repair iterations in c123_antfix2), and `c2chain`, `c2chain_b`, `c2chain_c` (two chains at die 1900 x 1700, density 50: global-routing failure, congestion, then detailed routing stuck at 9–10 shorts; fixed by `GRT_ALLOW_CONGESTION` and the larger die / lower density of c2chain_d). Also not listed: experiments that were clean but not better (clock 20 and 18 variants, max wire length 300, v3 at clock 17, v3_18x with stronger repair margins); every run is in `docs/RUN_LOG.md`.
 
 ---
 
 ## 8. Verification
 
-- **Kit testbench:** 6 of 6 public tests pass on the RTL (`scripts/check.py`), with no `ERROR` lines from the simulation-only checks (loader bank ports, controller).
-- **Custom tests:** the smallest 30 of the 100 tests in `tests/custom` pass on the two-chain RTL (`sh scripts/sim/run_custom_low.sh 30`).
+- **Kit testbench:** 6 of 6 public tests pass on the submitted RTL (`scripts/check.py`), with no `ERROR` lines from the simulation-only checks (loader bank ports, controller).
+- **Custom tests:** **all 100 tests in `tests/custom` pass** on the submitted RTL (833 jobs, 0 interface errors, no `ERROR` lines; `sh scripts/sim/run_custom_low.sh 100`).
 - **Bank-conflict model:** `model/bank_conflict_sweep.py` counts the reads per bank per cycle for every N, K, tile shape and allowed gap: never more than 2.
-- **Gate-level simulation** of the submitted netlist (`final/nl/conv_accel.nl.v`, run `c2chain_e`): **6 of 6 public tests pass**, with the kit testbench, the PDK cell models (functional, unit delay) and the PDK SRAM models. Cycle counts are identical to the RTL (p6 = 1,924 + 11,367). Run with `sh tb/run_gls.sh`; results in `tb/results/gls/check.txt`.
+- **Gate-level simulation** of the submitted netlist (`final/nl/conv_accel.nl.v`, run `final_v3`): **6 of 6 public tests pass**, 0 interface errors, with the kit testbench, the PDK cell models (functional, unit delay) and the PDK SRAM models. Cycle counts are identical to the RTL (p6 = 1,919 + 11,369). Run with `sh tb/run_gls.sh`; results in `tb/results/gls/check.txt`.
 - **Earlier suites (first team design):** unit tests (`tb/unit/`), integration tests (`tb/integration/`), 150 system jobs + 16 top-level corner tests, and the cycle trace in `scripts/viz/`; see `docs/VERIFICATION_REPORT.md`. The unit testbenches of `ca_pe`, `ca_array`, `ca_loader` and `ca_controller` were written for the one-chain ports and are not updated for the two-chain ports.
 
 ---

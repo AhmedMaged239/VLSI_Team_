@@ -17,10 +17,25 @@
 // stream is unchanged: PE(r, c) multiplies W[i][u] with I[R0+r+i][C0+c+u] on the stream's chain.
 //
 // CYCLE TIMING of a step that arrives in cycle t (SRAM read data is valid ONE cycle only):
-//      cycle t + r      lane r : decide the read, present (bank, address) to the SRAM      (comb from stage r)
-//      cycle t + r + 1  lane r : the word is on the SRAM output; select byte (x & 3); pixel to the array
-//      cycle t + 7      weight : read AUX word (k >> 2) when k & 3 == 0                    (comb from stage 7)
-//      cycle t + 8      weight : select byte (k & 3); weight_to_array / valid / first / last / chain
+//      cycle t + r      lane r : decide the read and the bank port                         (comb from stage r)
+//      cycle t + r + 1  lane r : (bank, address) on the SRAM pins, from registers (D2)
+//      cycle t + r + 2  lane r : the word is on the SRAM output; captured raw at the next edge
+//      cycle t + r + 3  lane r : select bank / port / byte from the captured word; pixel to the array
+//      cycle t + 7      weight : decide the AUX read of word (k >> 2) when k & 3 == 0     (comb from stage 7)
+//      cycle t + 8      weight : AUX read request on the pins, from registers (W1)
+//      cycle t + 9      weight : the word is on the AUX output; captured at the next edge
+//      cycle t + 10     weight : select byte (k & 3); weight_to_array / valid / first / last / chain
+// Pixel lanes and weight path are both 2 cycles later than in the unregistered version, so they stay
+// aligned and the array sees exactly the same values (a job takes 2 cycles longer).
+//
+// TIMING (v3): why the two register stages
+//   * SRAM capture: the SRAM drives its read data after the FALLING edge, so a path from the SRAM output
+//     gets only half a cycle.  It used to carry long wires to all 16 lanes plus the bank / port / byte
+//     multiplexers (run cgtd_18: worst path of the chip, effective period = CP/2 + 7 ns).  Now the raw
+//     word goes straight into a register; the multiplexers and the long wires run in the next, full cycle.
+//   * D2: loader_port0_read_enable is the input side's p0_busy, which reaches the in_ready output (output
+//     delay 20 % of the period).  Computed combinationally it made in_ready the second-worst path
+//     (cgtd_18: effective period = 0.2 CP + 12 ns).  Now every SRAM request comes from a flip-flop.
 //
 // PIXEL LANE (pixel (y, x)):
 //   * outside the image (y >= N or x >= N) or field not valid: no read, the lane sends 0 (such pixels
@@ -35,14 +50,15 @@
 //   controller's stream-gap rule (I7) keeps it at <= 2 lanes per bank (exhaustive count over every N, K,
 //   tile shape and allowed gap; and the simulation-only check at the end of this file).
 //   Lowest requester -> port 1, next requester -> port 0, as log-depth one-hot logic (not a counting
-//   loop): loader_port0_read_enable is also the input side's p0_busy, which reaches in_ready.
+//   loop), registered (D2) before it reaches the SRAM pins and the input side's p0_busy.
 //
 // WEIGHT FETCHER: the weight index runs 0 .. K*K-1 across the kernel rows of a tile and restarts at 0
 //   for the next tile, so a new AUX word is needed exactly when k & 3 == 0; other bytes come from the
 //   32-bit weight word register.  weight_read_* must win AUX port 1 over the output side (the array
 //   cannot pause); in conv_accel: aux_port1_read_enable = weight_read_enable | (output-side read).
 //
-// Flip-flops: chain 7 x 44 = 308, lanes 16 x (32 word + 7 control) = 624, weight 32 + 7 = 39.
+// Flip-flops: chain 7 x 44 = 308, D2 requests 72 + lane bookkeeping 112, SRAM capture 256 + 8,
+//   D3 lane bookkeeping 112, lanes 16 x (32 word + 7 control) = 624, weight 26 + 39 = 65.  Total 1,557.
 // =====================================================================================================
 module ca_loader (
     input  wire         clk,
@@ -62,7 +78,7 @@ module ca_loader (
     input  wire         w_last,                //   last MAC of the tile
     input  wire         w_chain,               //   0: chain A, 1: chain B
     input  wire [6:0]   latched_image_size_N,  // N of the current job
-    // ---- image banks IMG0..3: read requests (bank b at [8b +: 8] / [b]), data back one cycle later
+    // ---- image banks IMG0..3: read requests (bank b at [8b +: 8] / [b], registered), data back one cycle later
     output reg  [3:0]   loader_port1_read_enable,
     output reg  [31:0]  loader_port1_read_address,
     output reg  [3:0]   loader_port0_read_enable,   // also the input side's p0_busy
@@ -136,10 +152,12 @@ module ca_loader (
     //   second : the lowest of rest                   -> port 0
     reg [15:0] l_p0;        // requester q got port 0
     reg [15:0] req, first, rest, second;
+    reg [3:0]  a_p1_en, a_p0_en;        // allocation result (registered below, D2)
+    reg [31:0] a_p1_addr, a_p0_addr;
     integer    b, p;
     always @(*) begin
-        loader_port1_read_enable  = 4'd0;  loader_port1_read_address = 32'd0;
-        loader_port0_read_enable  = 4'd0;  loader_port0_read_address = 32'd0;
+        a_p1_en = 4'd0;  a_p1_addr = 32'd0;
+        a_p0_en = 4'd0;  a_p0_addr = 32'd0;
         l_p0 = 16'd0;
         req = 16'd0; first = 16'd0; rest = 16'd0; second = 16'd0;
         for (b = 0; b < 4; b = b + 1) begin
@@ -151,21 +169,66 @@ module ca_loader (
             rest = req & ~first;
             for (p = 0; p < 16; p = p + 1)
                 second[p] = rest[p] && !(|(rest & ((16'd1 << p) - 16'd1)));
-            loader_port1_read_enable[b] = |req;
-            loader_port0_read_enable[b] = |rest;
+            a_p1_en[b] = |req;
+            a_p0_en[b] = |rest;
             // one-hot select: AND-OR of the addresses (at most one bit of first / second is set)
             for (p = 0; p < 16; p = p + 1) begin
-                loader_port1_read_address[8*b +: 8] = loader_port1_read_address[8*b +: 8]
-                                                    | ({8{first[p]}}  & l_addr[8*p +: 8]);
-                loader_port0_read_address[8*b +: 8] = loader_port0_read_address[8*b +: 8]
-                                                    | ({8{second[p]}} & l_addr[8*p +: 8]);
+                a_p1_addr[8*b +: 8] = a_p1_addr[8*b +: 8] | ({8{first[p]}}  & l_addr[8*p +: 8]);
+                a_p0_addr[8*b +: 8] = a_p0_addr[8*b +: 8] | ({8{second[p]}} & l_addr[8*p +: 8]);
             end
             l_p0 = l_p0 | second;
         end
     end
 
+    // ================================================================ D2: registered SRAM requests
+    // The SRAM pins (and the input side's p0_busy) are driven straight from these flip-flops.  The lane
+    // bookkeeping moves along with them (d2_*), and once more (d3_*) to meet the captured SRAM word.
+    reg [15:0] d2_ok, d2_need, d2_p0;
+    reg [31:0] d2_bank, d2_sel;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            loader_port1_read_enable <= 4'd0;  loader_port0_read_enable <= 4'd0;
+            d2_ok <= 16'd0;  d2_need <= 16'd0;  d2_p0 <= 16'd0;
+        end else begin
+            loader_port1_read_enable <= a_p1_en;  loader_port0_read_enable <= a_p0_en;
+            d2_ok <= l_ok;  d2_need <= l_need;  d2_p0 <= l_p0;
+        end
+    end
+    always @(posedge clk) begin
+        loader_port1_read_address <= a_p1_addr;  loader_port0_read_address <= a_p0_addr;
+        d2_bank <= l_bank;  d2_sel <= l_sel;
+    end
+
+    // ================================================================ SRAM output capture
+    // The raw 32-bit words of every bank and port are registered at the rising edge after they appear
+    // (only the half-cycle wire from the macro to this register remains).  A word is captured only when
+    // that bank port was read (p*_rd_q), so the registers can be clock-gated; the lanes use a captured
+    // word only in the cycle right after a read of it (fetch_q), so the held value is never used stale.
+    reg [3:0]   p1_rd_q, p0_rd_q;       // bank b was read last cycle: its word is on the SRAM output now
+    reg [127:0] img_p1_q, img_p0_q;     // captured words, bank b at [32b +: 32]
+    reg [15:0]  d3_ok, d3_need, d3_p0;
+    reg [31:0]  d3_bank, d3_sel;
+    integer     cbk;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            p1_rd_q <= 4'd0;  p0_rd_q <= 4'd0;
+            d3_ok <= 16'd0;  d3_need <= 16'd0;  d3_p0 <= 16'd0;
+        end else begin
+            p1_rd_q <= loader_port1_read_enable;  p0_rd_q <= loader_port0_read_enable;
+            d3_ok <= d2_ok;  d3_need <= d2_need;  d3_p0 <= d2_p0;
+        end
+    end
+    always @(posedge clk) begin
+        d3_bank <= d2_bank;  d3_sel <= d2_sel;
+        for (cbk = 0; cbk < 4; cbk = cbk + 1) begin
+            if (p1_rd_q[cbk]) img_p1_q[32*cbk +: 32] <= image_bank_port1_read_data[32*cbk +: 32];
+            if (p0_rd_q[cbk]) img_p0_q[32*cbk +: 32] <= image_bank_port0_read_data[32*cbk +: 32];
+        end
+    end
+
     // ================================================================ 16 pixel lanes (data side)
-    // Registered in the read cycle, used in the next cycle together with the SRAM output.
+    // Lane bookkeeping (from D3) registered in the capture cycle, used in the next cycle together with the
+    // captured SRAM word.
     wire [127:0] lane_pixels;                       // requester q at [8q +: 8]
     assign pixels_to_array   = lane_pixels[63:0];
     assign pixels_b_to_array = lane_pixels[127:64];
@@ -173,15 +236,15 @@ module ca_loader (
     genvar g;
     generate
         for (g = 0; g < 16; g = g + 1) begin : g_lane
-            reg         fetch_q;        // a word was read last cycle: it is on the SRAM output now
+            reg         fetch_q;        // a word was read: it is in the capture register now
             reg         port0_q;        // ... through port 0 (else port 1)
             reg  [1:0]  bank_q;
             reg         ok_q;           // pixel inside the image
             reg  [1:0]  sel_q;          // byte of the word (x & 3)
             reg  [31:0] word_q;         // the lane's own copy of its current word
 
-            wire [31:0] d1     = image_bank_port1_read_data[32*bank_q +: 32];
-            wire [31:0] d0     = image_bank_port0_read_data[32*bank_q +: 32];
+            wire [31:0] d1     = img_p1_q[32*bank_q +: 32];
+            wire [31:0] d0     = img_p0_q[32*bank_q +: 32];
             wire [31:0] fresh  = port0_q ? d0 : d1;
             wire [31:0] word   = fetch_q ? fresh : word_q;
 
@@ -191,11 +254,11 @@ module ca_loader (
                 if (!rst_n) begin
                     fetch_q <= 1'b0; port0_q <= 1'b0; bank_q <= 2'd0; ok_q <= 1'b0; sel_q <= 2'd0;
                 end else begin
-                    fetch_q <= l_need[g];
-                    port0_q <= l_p0[g];
-                    bank_q  <= l_bank[2*g +: 2];
-                    ok_q    <= l_ok[g];
-                    sel_q   <= l_sel[2*g +: 2];
+                    fetch_q <= d3_need[g];
+                    port0_q <= d3_p0[g];
+                    bank_q  <= d3_bank[2*g +: 2];
+                    ok_q    <= d3_ok[g];
+                    sel_q   <= d3_sel[2*g +: 2];
                 end
             end
             always @(posedge clk) begin
@@ -209,32 +272,38 @@ module ca_loader (
     wire        w_step  = dw[11];                           // a weight in this step
     wire        w_need  = w_step && (dw[4:3] == 2'd0);      // k & 3 == 0: new AUX word
 
-    assign weight_read_enable  = w_need;
-    assign weight_read_address = w_need ? dw[10:5] : 6'd0;  // k >> 2
+    // W1 (same stage as D2): the AUX read request comes from flip-flops; W2: the word is on the AUX output
+    reg  [12:0] w1_q, w2_q;                                 // {need, step, index[7:0], first, last, chain}
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin w1_q <= 13'd0;  w2_q <= 13'd0; end
+        else        begin w1_q <= {w_need, dw};  w2_q <= w1_q; end
+    end
+    assign weight_read_enable  = w1_q[12];
+    assign weight_read_address = w1_q[12] ? w1_q[10:5] : 6'd0;    // k >> 2
 
-    reg         wfetch_q, wvalid_q, wfirst_q, wlast_q, wchain_q;
+    // The AUX word is captured straight into the weight word register (no multiplexer in the
+    // half-cycle path); it is used from the next cycle on, together with the weight controls.
+    reg         wvalid_q, wfirst_q, wlast_q, wchain_q;
     reg  [1:0]  wsel_q;
     reg  [31:0] wword_q;
-    wire [31:0] wword = wfetch_q ? aux_port1_read_data : wword_q;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            wfetch_q <= 1'b0; wvalid_q <= 1'b0; wfirst_q <= 1'b0; wlast_q <= 1'b0; wchain_q <= 1'b0;
+            wvalid_q <= 1'b0; wfirst_q <= 1'b0; wlast_q <= 1'b0; wchain_q <= 1'b0;
             wsel_q   <= 2'd0;
         end else begin
-            wfetch_q <= w_need;
-            wvalid_q <= w_step;
-            wfirst_q <= w_step && dw[2];
-            wlast_q  <= w_step && dw[1];
-            wchain_q <= w_step && dw[0];
-            wsel_q   <= dw[4:3];                            // k & 3
+            wvalid_q <= w2_q[11];
+            wfirst_q <= w2_q[11] && w2_q[2];
+            wlast_q  <= w2_q[11] && w2_q[1];
+            wchain_q <= w2_q[11] && w2_q[0];
+            wsel_q   <= w2_q[4:3];                          // k & 3
         end
     end
     always @(posedge clk) begin
-        if (wfetch_q) wword_q <= aux_port1_read_data;
+        if (w2_q[12]) wword_q <= aux_port1_read_data;       // the word read last cycle
     end
 
-    assign weight_to_array = wvalid_q ? wword[8*wsel_q +: 8] : 8'd0;
+    assign weight_to_array = wvalid_q ? wword_q[8*wsel_q +: 8] : 8'd0;
     assign weight_valid    = wvalid_q;
     assign weight_first    = wfirst_q;
     assign weight_last     = wlast_q;

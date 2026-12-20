@@ -22,7 +22,7 @@ testbenches and scripts are grouped by category:
 | `rtl/conv_accel.v` | Top module, FULL integration: controller + input side + loader + 8x8 array + output stage + output side + the five SRAM macros |
 | `rtl/ca_controller.v` | Controller (`ca_controller`): job FSM (ready / accept / done), job settings, tile scheduler (one window step per cycle), rows and ping-pong interlocks |
 | `rtl/input_side.v` | Input side (`ca_input_side`): input stream to the image banks (row-aligned) and the kernel to AUX |
-| `rtl/ca_loader.v` | Array feeder (`ca_loader`): window steps -> 8 skewed pixel lanes + weight stream, bank port allocation |
+| `rtl/ca_loader.v` | Array feeder (`ca_loader`): window steps -> 16 skewed pixel lanes (two chains of 8) + weight stream, bank port allocation, registered SRAM requests and SRAM output capture registers |
 | `rtl/ca_pe.v`, `rtl/ca_array.v` | Processing element and the 8x8 output-stationary systolic array with the downward drain |
 | `rtl/ca_quant.v`, `rtl/ca_output_stage.v` | Rescaling unit (2-stage) and the output stage (4 quantisers, packed AUX band writes) |
 | `rtl/ca_output_side.v` | Output side: AUX bands -> row-major output stream (valid/ready) |
@@ -86,6 +86,8 @@ for t in tests/public/*.in; do vvp -n gls.vvp +test=${t%.in}; done | grep -Ev " 
 python3 scripts/check.py tests/public
 ```
 
+Or `sh tb/run_gls.sh`: the same commands, with the outputs in `tb/results/gls/` (`check.txt`).
+
 ## Checking
 
 ```bash
@@ -138,7 +140,7 @@ top module and must match `config/config.json`.
 
 | Instance | Macro | Words x bits | Size (µm) | Holds |
 |---|---|---|---|---|
-| `g_img[0..3].u_img` | `sky130_sram_1kbyte_1rw1r_32x256_8` | 256 x 32 | 479.78 x 397.5 | image banks IMG0..IMG3: row y in bank (y + (y>>2)) & 3, word (y>>2)*16 + (x>>2) |
+| `g_img[0..3].u_img` | `sky130_sram_1kbyte_1rw1r_32x256_8` | 256 x 32 | 479.78 x 397.5 | image banks IMG0..IMG3: row y in bank (y + 2*(y>>2)) & 3, word (y>>2)*16 + (x>>2) |
 | `u_aux` | `sky130_sram_2kbyte_1rw1r_32x512_8` | 512 x 32 | 683.1 x 416.54 | kernel (words 0..63), output bands A (64..191) and B (192..319) |
 
 - Port 0 (read/write, byte `wmask0`) has its pins on the south and west edges of the macro;
@@ -164,22 +166,26 @@ top module and must match `config/config.json`.
 | Setting | Value | Why |
 |---|---|---|
 | `VERILOG_FILES` | `dir::../rtl/*.v` | every file in `rtl/`; keep only design RTL there (no models, no testbenches) |
-| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 25 ns | submitted run c2chain_e: setup slack +5.43 ns, effective period 19.57 ns |
+| `CLOCK_PORT`, `CLOCK_PERIOD` | `clk`, 18 ns | run v3_18: setup slack +6.34 ns, effective period 11.66 ns (17 ns was not faster) |
 | `FP_SIZING`, `DIE_AREA` | absolute, 2000 x 1800 µm | room for the 5 macros (1.05 mm²) and the two-chain logic (1900 x 1700 no longer routed); die area is not part of the PPA area |
-| `PL_TARGET_DENSITY_PCT` | 45 | denser placement (the default, then 50) packed the cells so tightly that routing overflowed or detailed routing could not remove its last shorts; utilisation is 49.6 % |
+| `PL_TARGET_DENSITY_PCT` | 45 | denser placement (the default, then 50) packed the cells so tightly that routing overflowed or detailed routing could not remove its last shorts; utilisation is 50.1 % |
 | `FP_MACRO_HORIZONTAL_HALO`, `FP_MACRO_VERTICAL_HALO` | 50, 60 µm | keeps cells away from the macro pins |
 | `DESIGN_REPAIR_MAX_WIRE_LENGTH`, `GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH` | 400 µm | buffers long nets (fewer slew and antenna problems) |
-| `RUN_ANTENNA_REPAIR`, `DRT_ANTENNA_REPAIR_ITERS` | true, 10 | antenna violations 0 |
+| `RUN_ANTENNA_REPAIR`, `DRT_ANTENNA_REPAIR_ITERS` | true, 20 | antenna violations 0 |
+| `PL_RESIZER_HOLD_SLACK_MARGIN`, `GRT_RESIZER_HOLD_SLACK_MARGIN` | 0.45, 0.40 ns | smaller margins left hold violations after detailed routing (clock-gated clock tree) |
+| `PL_TIMING_DRIVEN` | true | timing-driven global placement: shorter critical paths |
+| `SYNTH_CLOCKGATE_MIN_WIDTH`, `SYNTH_CLOCKGATE_POSEDGE_ICG` | 8, `sky130_fd_sc_hd__dlclkp_1/GATE/CLK/GCLK` | clock gating of registers with an enable (36 gates): less clock power |
+| `EXTRA_EXCLUDED_CELLS` | the `clkdlybuf4s`, `dlygate4sd`, `dlymetal6s` delay cells | hold is fixed with ordinary buffers |
 | `GRT_ALLOW_CONGESTION` | true | global routing continues past a few overflow spots; detailed routing then finishes with 0 DRC errors |
 | `MACROS` | LEF, GDS, Verilog header (`vh`, black box for synthesis) and SPICE from the PDK; `.lib` from `config/lib/` | handout, Paths and Versions |
-| macro placement | IMG0..2 along the bottom at (100,70), (680,70), (1260,70); AUX at (100,1213) and IMG3 at (900,1232) along the top; logic in the band between | every macro has free space on both pin sides |
+| macro placement | IMG0..2 along the bottom at (100,70), (680,70), (1260,70); AUX at (100,1213) and IMG3 at (900,1232) along the top; logic in the band between | port 1 pins (north edge) of the bottom row and port 0 pins (south edge) of the top row face the logic; the other port routes around its macro (the critical path, `docs/design.md` section 7) |
 | `PDN_MACRO_CONNECTIONS` | `vccd1`/`vssd1` of every macro to `VPWR`/`VGND` | macro power pins are connected by the flow, not in the RTL |
 | `STA_CORNERS` | the three `tt_025C_1v80` corners | timing is judged at the typical corner; the macros have typical `.lib` files only |
 | `RUN_MAGIC_DRC`, `RUN_KLAYOUT_DRC`, `RUN_LVS`, `RUN_KLAYOUT_XOR` | true | every check runs |
 
 ```bash
 # inside the LibreLane environment (Course Guide: Tool Setup), from the repository root
-librelane --pdk-root ~/.ciel config/config.json
+librelane --pdk-root ~/.ciel config/config.json --run-tag <tag>
 cp -r config/runs/<tag>/final final          # the submitted run's final/ folder
 ```
 

@@ -2,7 +2,7 @@
     "DESIGN_NAME": "conv_accel",
     "VERILOG_FILES": "dir::../rtl/*.v",
     "CLOCK_PORT": "clk",
-    "CLOCK_PERIOD": 25,
+    "CLOCK_PERIOD": 18,
 
     "FP_SIZING": "absolute",
     "DIE_AREA": [0, 0, 2000, 1800],
@@ -15,12 +15,17 @@
     "RUN_POST_GRT_DESIGN_REPAIR": true,
     "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
     "RUN_POST_GRT_RESIZER_TIMING": true,
-    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.15,
-    "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.10,
+    "PL_RESIZER_HOLD_SLACK_MARGIN": 0.45,
+    "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.4,
 
     "RUN_ANTENNA_REPAIR": true,
-    "DRT_ANTENNA_REPAIR_ITERS": 10,
+    "DRT_ANTENNA_REPAIR_ITERS": 20,
     "GRT_ALLOW_CONGESTION": true,
+
+    "PL_TIMING_DRIVEN": true,
+
+    "SYNTH_CLOCKGATE_MIN_WIDTH": 8,
+    "SYNTH_CLOCKGATE_POSEDGE_ICG": "sky130_fd_sc_hd__dlclkp_1/GATE/CLK/GCLK",
     
     "MACROS": {
         "sky130_sram_1kbyte_1rw1r_32x256_8": {
