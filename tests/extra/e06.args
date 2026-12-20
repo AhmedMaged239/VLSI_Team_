@@ -1,0 +1,4 @@
+# e06: junk input words + a reset in the middle of job 2
+# stall_in 10/2  stall_out 10/2  start_delay 10  seed 606  reset_at 1800/3  junk_in
+# jobs: (25,5,162,19) (30,8,140,20) (44,3,132,17) (18,12,134,21)
+
