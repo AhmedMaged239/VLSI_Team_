@@ -1,0 +1,43 @@
+error:
+       … while calling the 'import' builtin
+         at «string»:1:2:
+            1| (import <nixpkgs> {}).bashInteractive
+             |  ^
+
+       … while realising the context of a path
+
+       … while calling the 'findFile' builtin
+         at «string»:1:9:
+            1| (import <nixpkgs> {}).bashInteractive
+             |         ^
+
+       error: file 'nixpkgs' was not found in the Nix search path (add it using $NIX_PATH or -I)
+uses bash from your environment
+Warning: /home/mego/vlsi/sram_reg_v5j/p5j11_parked_ant6/final/nl/conv_accel.nl.v line 72513, module sky130_fd_sc_hd__fill_2 not found. Creating black box for FILLER_0_1009.
+Warning: /home/mego/vlsi/sram_reg_v5j/p5j11_parked_ant6/final/nl/conv_accel.nl.v line 72515, module sky130_fd_sc_hd__fill_1 not found. Creating black box for FILLER_0_1035.
+Warning: /home/mego/vlsi/sram_reg_v5j/p5j11_parked_ant6/final/nl/conv_accel.nl.v line 389349, module sky130_fd_sc_hd__tapvpwrvgnd_1 not found. Creating black box for TAP_TAPCELL_ROW_0_2472.
+=== AS GRADED (flow method)
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             3.06e-03   5.68e-04   8.14e-08   3.63e-03  23.2%
+Combinational          1.38e-03   1.89e-03   2.39e-07   3.27e-03  20.8%
+Clock                  3.70e-03   3.73e-03   9.00e-07   7.43e-03  47.4%
+Macro                  1.29e-03   0.00e+00   5.58e-05   1.35e-03   8.6%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  9.42e-03   6.19e-03   5.70e-05   1.57e-02 100.0%
+                          60.1%      39.5%       0.4%
+pixels_active driver activity now: 3.83303e+07 0.842 propagated
+=== FAIR (act_cnt given p5i's estimate)
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             9.30e-03   5.78e-04   8.14e-08   9.88e-03  34.6%
+Combinational          1.40e-03   1.95e-03   2.39e-07   3.35e-03  11.7%
+Clock                  6.80e-03   7.19e-03   9.00e-07   1.40e-02  49.0%
+Macro                  1.29e-03   0.00e+00   5.58e-05   1.35e-03   4.7%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  1.88e-02   9.71e-03   5.70e-05   2.86e-02 100.0%
+                          65.8%      34.0%       0.2%
