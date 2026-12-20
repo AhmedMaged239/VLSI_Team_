@@ -1,0 +1,4 @@
+# c107: N=64 K=3 with out_ready low 99 % in 1-cycle pieces (output stage holds every value)
+# stall_in 0/1  stall_out 99/1  start_delay 0  seed 507
+# jobs: (64,3,211,18)
+
