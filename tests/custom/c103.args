@@ -1,0 +1,4 @@
+# c103: rare freezes of up to 130 cycles on both sides
+# stall_in 1/130  stall_out 1/130  start_delay 0  seed 503
+# jobs: (36,6,210,20) (52,4,235,19) (21,11,250,22)
+

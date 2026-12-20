@@ -1,0 +1,4 @@
+# e02: reset during the compute of an all-255 64x64 K=16 job, then the 3 jobs (stale SRAM / acc)
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 602  reset_at 9000/5
+# jobs: (64,16,255,0) (33,4,163,8) (20,9,203,16)
+
