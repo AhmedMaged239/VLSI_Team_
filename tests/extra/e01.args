@@ -1,0 +1,4 @@
+# e01: reset during the image load of job 0, then the 2 jobs again
+# stall_in 0/1  stall_out 0/1  start_delay 0  seed 601  reset_at 300/3
+# jobs: (40,5,160,19) (24,3,253,18)
+

@@ -1,0 +1,4 @@
+# c110: random grader-style test, new seed (10 jobs, random stalls/delay/seed)
+# stall_in 65/3  stall_out 44/4  start_delay 10  seed 4919
+# jobs: (21,9,165,19) (29,9,235,11) (38,8,131,18) (22,9,191,16) (36,15,189,5) (27,2,150,6) (25,8,129,18) (28,16,130,22) (45,14,218,12) (60,2,65,7)
+
