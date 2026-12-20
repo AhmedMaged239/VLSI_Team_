@@ -1,0 +1,4 @@
+# c101: input freezes of up to 75 cycles (around the 63-cycle gating window) mid-job
+# stall_in 3/75  stall_out 0/1  start_delay 0  seed 501
+# jobs: (40,5,135,19) (33,9,204,21) (48,3,237,18)
+

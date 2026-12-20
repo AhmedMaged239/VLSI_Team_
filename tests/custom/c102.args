@@ -1,0 +1,4 @@
+# c102: output freezes of up to 75 cycles: bands fill and the array pauses around the gating window
+# stall_in 0/1  stall_out 3/75  start_delay 0  seed 502
+# jobs: (40,5,147,19) (29,7,173,20) (64,2,243,17)
+
