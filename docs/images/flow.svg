@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 130" font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+  <title>Steps from Verilog to a checked GDS layout</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1260" height="130" rx="10" fill="#ffffff"/>
+  <g fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#a)">
+    <path d="M140 65H168"/>
+    <path d="M295 65H323"/>
+    <path d="M450 65H478"/>
+    <path d="M605 65H633"/>
+    <path d="M760 65H788"/>
+    <path d="M915 65H943"/>
+    <path d="M1070 65H1098"/>
+  </g>
+  <rect x="15" y="25" width="125" height="80" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <g fill="#ffffff" stroke="#dc2626" stroke-width="2">
+    <rect x="170" y="25" width="125" height="80" rx="8"/>
+    <rect x="325" y="25" width="125" height="80" rx="8"/>
+    <rect x="480" y="25" width="125" height="80" rx="8"/>
+    <rect x="635" y="25" width="125" height="80" rx="8"/>
+    <rect x="790" y="25" width="125" height="80" rx="8"/>
+  </g>
+  <rect x="945" y="25" width="125" height="80" rx="8" fill="#e7f0ff" stroke="#3b6fb5" stroke-width="2"/>
+  <rect x="1100" y="25" width="145" height="80" rx="8" fill="#e6f6ec" stroke="#2f9e5b" stroke-width="2"/>
+  <g font-size="18" font-weight="600" fill="#111827">
+    <text x="77" y="61">Verilog</text>
+    <text x="232" y="61">Synthesis</text>
+    <text x="387" y="61">Floorplan</text>
+    <text x="542" y="61">Placement</text>
+    <text x="697" y="61">Clock tree</text>
+    <text x="852" y="61">Routing</text>
+    <text x="1007" y="61">GDS</text>
+    <text x="1172" y="61">Sign-off</text>
+  </g>
+  <g font-size="14" fill="#475569">
+    <text x="77" y="84">the design</text>
+    <text x="232" y="84">Yosys</text>
+    <text x="387" y="84">5 SRAM macros</text>
+    <text x="542" y="84">97,091 cells</text>
+    <text x="697" y="84">85 clock gates</text>
+    <text x="852" y="84">5 metal layers</text>
+    <text x="1007" y="84">final layout</text>
+    <text x="1172" y="84">timing, DRC, LVS</text>
+  </g>
+</svg>

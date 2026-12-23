@@ -53,3 +53,5 @@ docs/TWO_CHAIN_MAIN_DESIGN_EXPLAINED.md
 # Working copy of the overlapped version; the submitted files are rtl/overlapped/,
 # rtl/files_overlapped.f, config/config_overlapped.json and final_overlapped/.
 /pipe2_dual_aux/
+# Local page that tracked LibreLane runs
+/run_panel/

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>conv_accel chip viewer</title>
+<meta name="claude:search" content="Interactive viewer of an 8x8 systolic-array convolution accelerator chip (sky130). It simulates the chip's real gate netlist in the browser. In the image lab you drop a picture, choose a filter such as blur, sharpen or edges, watch the chip work and compare before and after. The simulator runs the public and team tests and replays every clock cycle: memories, the array, the output stream and all signals.">
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--card2:#f3f5f9;--ink:#1f2633;--mute:#5a6478;--faint:#8b95a7;--line:#dde3ec;
+ --acc:#e03131;--accd:#b02525;--tint:#fff1f1;--rd:#1c7ed6;--wr:#2f9e44;--mac:#fcc419;--ex:#ae3ec9;--ctl:#7a5a00;--lane:#e64980;
+ --b0:#339af0;--b1:#40c057;--b2:#fa5252;--b3:#be4bdb;
+ --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:Consolas,ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+a{color:var(--rd)}
+h1,h2,h3{margin:0;line-height:1.15}
+h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.2vw,26px)}
+h3{font-size:16px}
+p{margin:.4em 0 .8em;max-width:74ch}
+small,.mute{color:var(--mute)}
+code,.mono{font-family:var(--mono);font-size:.93em}
+pre,.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #cbd3df;border-radius:8px}
+button{min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:#eef2f8}
+:focus-visible{outline:3px solid #74c0fc;outline-offset:2px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.go:hover{background:var(--accd)}
+button:disabled{opacity:.5;cursor:default}
+select,input{min-height:44px;padding:6px 10px;font-size:16px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.band{padding:clamp(18px,2.6vw,34px) max(3vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+header.band{background:#fff;border-bottom:1px solid var(--line);padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.lead{color:var(--mute);margin:8px 0 0}
+.seg{display:inline-flex;border:1px solid #cbd3df;border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;background:none;color:var(--mute)}
+.seg button.on{background:var(--acc);color:#fff;font-weight:700}
+nav.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav.tabs a{flex:none;padding:11px 18px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a.on{color:var(--acc);border-color:var(--acc)}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px #1f26330d}
+.card>h3{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}
+.card>h3 small{font-weight:400;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.two.l{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:1000px){.two,.two.l{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:13.5px;color:var(--mute)}
+.err{color:var(--acc)!important;font-weight:600}
+.bar{flex:1;min-width:140px;height:10px;background:#e6eaf1;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+canvas{display:block;max-width:100%}
+canvas.w{width:100%}
+canvas.px{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;background:#eef1f5}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.figs div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.figs b{display:block;font-size:clamp(20px,2.2vw,28px);line-height:1.2}
+.figs span{font-size:13px;color:var(--mute)}
+.figs .ok span,.figs .bad span{font-weight:400}.figs .ok b{color:var(--wr)}.figs .bad b{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid #e9edf3;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--wr);font-weight:700}.no{color:var(--acc);font-weight:700}
+details summary{cursor:pointer;font-weight:600;color:var(--rd);min-height:32px}
+textarea{width:100%;min-height:120px;font:13px var(--mono);padding:8px}
+/* tests */
+.groups{display:grid;gap:12px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;margin-top:6px}
+.tests button{text-align:left;line-height:1.25;padding:8px 11px}
+.tests b{display:block;font-size:14.5px}.tests span{color:var(--mute);font-size:13px}
+.tests button.on{border-color:var(--acc);background:var(--tint);box-shadow:inset 0 0 0 1px var(--acc)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:8px 0}
+.gantt .gr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;min-height:26px}
+.gantt .tr{position:relative;height:20px;background:#eef1f5;border-radius:4px;cursor:pointer}
+.gantt .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.gantt i.all{background:#ffe8a3}.gantt i.inp{background:var(--wr);top:2px!important;bottom:11px!important}.gantt i.out{background:var(--rd);top:11px!important;bottom:2px!important}
+.cur{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc);pointer-events:none}
+/* player */
+.player{position:sticky;top:0;z-index:9;background:#fffffff5;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:14px 0;box-shadow:0 2px 10px #1f263318}
+.player button{min-width:44px;padding:6px 9px}
+#cyc{font:700 19px var(--mono);min-width:215px;text-align:center}
+#slider{flex:1;min-width:150px}
+#ov{height:54px;margin-top:6px;cursor:pointer}
+/* chip */
+#chip{width:100%;min-width:760px;height:auto;display:block}
+#chip rect.box{fill:#fbfcfe;stroke:#c5cedb;stroke-width:1.5}
+#chip .act rect.box{fill:var(--tint);stroke:var(--acc);stroke-width:2.5}
+#chip text{font:11.5px var(--mono);fill:#3b4456}
+#chip text.t{font:700 14px var(--sans);fill:var(--ink)}
+#chip path{fill:none;stroke:#d3d9e3;stroke-width:3}
+#chip path.on{stroke:var(--c);stroke-width:4;stroke-dasharray:10 7;animation:flow .7s linear infinite}
+#chip text.wl{fill:var(--faint);text-anchor:middle}#chip text.wl.on{fill:var(--c);font-weight:700}
+@keyframes flow{to{stroke-dashoffset:-34}}
+#calc{font:13px/1.5 var(--mono);white-space:pre-wrap;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;min-height:62px}
+#ev{list-style:none;margin:0;padding:0;font-size:14px;height:430px;overflow:auto}
+#ev li{padding:4px 2px;border-bottom:1px solid #eef1f5}
+.who{display:inline-block;padding:0 8px;border-radius:9px;font-size:12px;font-weight:700;margin-right:5px;color:#fff}
+.sigs{max-height:520px;overflow:auto}
+.sigs td{font-size:13px;padding:3px 8px}.sigs td.v{font-family:var(--mono);white-space:nowrap}
+.sigs tr.ch td.v{color:var(--acc);font-weight:700}.sigs tr.ch{background:var(--tint)}.sigs tr.g td{font-weight:700;background:#eef2f8}
+.mems{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.how{margin:8px 0 0;font-size:14px;color:var(--mute);max-width:100ch}
+/* your own job */
+.own input[type=range]{min-height:28px}
+.own{border:2px solid var(--acc);border-radius:12px;padding:16px;background:#fffafa}
+.own h2{font-size:21px}
+.own .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 26px;margin-top:12px}
+@media(max-width:860px){.own .cols{grid-template-columns:minmax(0,1fr)}}
+.own .main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px 26px}
+.own .main label{font-size:15px;color:var(--ink);font-weight:600}
+.own .main label small{font-weight:400;font-size:13px}
+.own output{color:var(--acc);font-weight:700}
+#cSum{margin:14px 0;font-size:15px;color:var(--ink)}
+.own .go{font-size:18px;padding:12px 26px}
+/* upload areas */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:18px 14px;border:2.5px dashed var(--acc);border-radius:12px;background:var(--tint);text-align:center;line-height:1.35}
+.drop:hover,.drop.over{background:#ffe3e3;border-style:solid}
+.drop b{font-size:20px;color:var(--accd)}
+.drop span{font-size:14px;color:var(--mute)}
+.drop svg{width:38px;height:38px;fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.drop.small b{font-size:16px}.drop.small svg{width:28px;height:28px}
+.upmsg{margin:8px 0;font-size:14.5px;min-height:22px;color:var(--wr);font-weight:600}
+/* image lab */
+.pick{position:relative;border-radius:10px;overflow:hidden;background:#e9edf3;display:grid;place-items:center;min-height:260px;cursor:crosshair}
+.pick canvas{height:auto}
+.pick.over::after{content:"Drop the picture here";position:absolute;inset:0;display:grid;place-items:center;background:#e03131d9;color:#fff;font-size:26px;font-weight:700}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav.tabs{scrollbar-width:none}
+@media(max-width:600px){#cArr{min-width:560px}}
+.filters button{display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 7px;text-align:left;overflow:hidden;line-height:1.25}
+.filters canvas{width:100%;aspect-ratio:2/1;object-fit:cover;margin-bottom:6px}
+.filters h4{grid-column:1/-1;margin:6px 0 0;font-size:13.5px;color:var(--mute)}.filters h4:first-child{margin-top:0}
+.filters b,.filters span{display:block;padding:0 9px}
+.filters b{font-size:14.5px}.filters span{font-size:12.5px;color:var(--mute)}
+.filters button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:var(--tint)}
+.explain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 26px;align-items:start;margin-top:14px}
+@media(max-width:860px){.explain{grid-template-columns:minmax(0,1fr)}}
+.explain dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:10px 0 0;font-size:15px}
+.explain dt{color:var(--mute)}.explain dd{margin:0}
+.kers{display:flex;flex-wrap:wrap;gap:14px}
+.ker{font-size:13px;color:var(--mute)}
+.kg{display:grid;gap:1px;margin-top:4px}
+.kg i,.kg input{font:11px var(--mono);font-style:normal;display:grid;place-items:center;border:0;border-radius:2px;text-align:center;padding:0;min-height:0;aspect-ratio:1}
+.kg input{border:1px solid #cbd3df;font-size:13px;-moz-appearance:textfield;appearance:textfield}
+.runrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+.runrow .go{font-size:18px;padding:12px 26px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage.done{grid-template-columns:minmax(0,1fr)}.stage.done #theatre{display:none}
+.cmp{position:relative;display:grid;place-items:center;background:#e9edf3;border-radius:10px;overflow:hidden;touch-action:pan-y}
+.cmp .in{position:relative;line-height:0}
+.cmp #after{width:100%;height:auto}
+.cmp #before{position:absolute;inset:0;width:100%;height:100%}
+.cmp .ln{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #0009;pointer-events:none}
+.cmp .ln::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acc);color:#fff;border-radius:20px;padding:8px 9px;font:700 14px/1 var(--sans);white-space:nowrap}
+.tag{position:absolute;top:10px;background:#1f2633cc;color:#fff;border-radius:6px;padding:3px 9px;font:600 13px/1.4 var(--sans)}
+#cmpR{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.tio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+#tNow{font-size:14px;min-height:42px;margin-top:8px}
+/* learn */
+.learn{max-width:1040px}
+.learn section{padding:18px 0;border-bottom:1px solid var(--line)}
+.learn h2{margin-bottom:8px}.learn ul{padding-left:20px}.learn li{margin:5px 0;max-width:86ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:10px 0}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.steps b{display:block;color:var(--acc)}
+.eq{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;max-width:none}
+.hbar{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.hbar .t{height:16px;background:#e6eaf1;border-radius:4px;overflow:hidden}.hbar i{display:block;height:100%}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.hbar{grid-template-columns:104px minmax(0,1fr) 78px}#cyc{min-width:0;font-size:16px}.explain dl{grid-template-columns:minmax(0,1fr);gap:1px}.explain dd{margin-bottom:8px}.player{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>conv_accel chip viewer</h1>
+    <p class="lead">An 8 × 8 systolic-array convolution accelerator on sky130, running here gate by gate: every cycle and every pixel you see is computed by the chip's own netlist.</p>
+   </div>
+   <div class="seg" id="dsel" role="group" aria-label="Design"><button data-d="main" class="on">Main design (p5n)</button><button data-d="overlapped">Overlapped version</button></div>
+  </div>
+  <nav class="tabs" id="tabs"><a href="#simulate" data-v="simulate" class="on">Simulate</a><a href="#image-lab" data-v="image-lab">Image lab</a><a href="#how-it-works" data-v="how-it-works">How it works</a></nav>
+ </div>
+</header>
+
+<!-- ============================================================ SIMULATE -->
+<main class="view on band" id="v-simulate">
+ <div class="wrap">
+  <div class="card">
+   <section class="own" id="custom" aria-labelledby="ownT">
+    <h2 id="ownT">Make your own job</h2>
+    <p class="hint" style="margin:4px 0 0">Choose the sizes and press Run. Everything else is set for you.</p>
+    <div class="cols">
+     <div>
+      <div class="main">
+       <label><span>Image size N: <output id="oN"></output></span><input id="cN" type="range" min="16" max="64" value="24"><small class="mute">16 to 64 pixels per side</small></label>
+       <label><span>Kernel size K: <output id="oK"></output></span><input id="cK" type="range" min="2" max="16" value="5"><small class="mute">2 to 16 weights per side</small></label>
+       <label>Pixels and weights <select id="cData"><option value="random">random values</option><option value="ramp">ramp: 0, 1, 2, …</option><option value="small">small random values (0–7)</option><option value="ones">all 1</option><option value="max">all 255 (the largest)</option></select></label>
+       <label><span>Jobs in a row: <output id="oJobs"></output></span><input id="cJobs" type="range" min="1" max="8" value="1"><small class="mute">1 to 8, one after the other</small></label>
+      </div>
+      <p id="cSum" role="status"></p>
+      <div class="row"><button class="go" id="cRun">Run my job</button><button id="cReset">Reset</button></div>
+      <details style="margin-top:12px"><summary>More options: output scale, stalls, start delay, seed</summary>
+       <div class="form">
+        <label>Output scale M (1–255) <input id="cM" type="number" min="1" max="255" placeholder="automatic"></label>
+        <label>Output shift s (0–31) <input id="cS" type="number" min="0" max="31" placeholder="automatic"></label>
+        <label>Input pauses, % <input id="cPin" type="number" min="0" max="99" value="0"></label>
+        <label>Longest input pause, cycles <input id="cLin" type="number" min="1" max="500" value="4"></label>
+        <label>Output pauses, % <input id="cPout" type="number" min="0" max="99" value="0"></label>
+        <label>Longest output pause, cycles <input id="cLout" type="number" min="1" max="500" value="8"></label>
+        <label>Start delay, up to cycles <input id="cDelay" type="number" min="0" max="500" value="0"></label>
+        <label>Random seed <input id="cSeed" type="number" min="1" max="99999" value="7"></label>
+       </div>
+       <p class="hint">Output = sum × M / 2ˢ, at most 255. A pause is a time when the sender or the receiver is not ready.</p></details>
+     </div>
+     <div>
+      <button class="drop small" id="cDrop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Or open a test file</b><span>Click, or drop a <b style="font-size:inherit">.in</b> file here. It runs at once.</span></button>
+      <input type="file" id="cFile" accept=".in,.txt" hidden>
+      <p class="hint" style="margin-top:8px">For example <code>tests/public/p1.in</code> from the repository, or a file made by <code>model/gold.py</code>.</p>
+     </div>
+    </div>
+   </section>
+   <h2 style="font-size:21px;margin:20px 0 2px">Or run a ready-made test</h2>
+   <p class="hint" style="margin:0 0 10px">Click one to run it.</p>
+   <div class="groups" id="groups"></div>
+   <div class="runrow"><button id="run">Run again</button><div class="bar"><i id="runBar"></i></div><span id="runMsg" class="hint"></span></div>
+  </div>
+
+  <div id="res" hidden>
+   <div class="figs" id="figs"></div>
+   <div class="two">
+    <div class="card"><h3>Jobs</h3><div class="scroll"><table id="jobs"></table></div></div>
+    <div class="card"><h3>Timeline <small class="mute">green: input words · blue: output words · yellow: accept to done</small></h3><div class="gantt" id="gantt"></div>
+     <p class="how">Each row is one job, and time runs to the right. Yellow is the job from start to end. Green marks are input words arriving, blue marks are output words leaving.</p></div>
+   </div>
+
+   <div class="player" id="player">
+    <div class="row">
+     <button id="bFirst" title="first cycle (Home)">⏮</button><button data-j="-100">−100</button><button data-j="-10">−10</button><button data-j="-1" title="previous cycle (←)">◀</button>
+     <span id="cyc">cycle –</span>
+     <button data-j="1" title="next cycle (→)">▶</button><button data-j="10">+10</button><button data-j="100">+100</button><button id="bLast" title="last cycle (End)">⏭</button>
+     <button class="go" id="bPlay" title="play / pause (space)">Play</button>
+     <select id="speed" aria-label="playback speed"><option value="auto">whole run in 20 s</option><option value="2">2 cycles/s</option><option value="6">6 cycles/s</option><option value="20">20 cycles/s</option><option value="60">60 cycles/s</option><option value="250">250 cycles/s</option></select>
+     <select id="marks" aria-label="jump to event" style="max-width:270px"></select>
+    </div>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="cycle" style="width:100%;min-height:26px">
+    <canvas id="ov" class="w" title="the whole run: input words, MACs, output words; click to jump"></canvas>
+    <p class="how">The whole run at a glance: words coming in, multiplications, words going out. Taller means busier. Click anywhere to jump there.</p>
+   </div>
+
+   <div class="card"><h3>Chip <small id="chipSub" class="mute"></small></h3><div class="scroll"><svg id="chip" viewBox="0 0 1200 440" role="img" aria-label="block diagram of the accelerator"></svg></div>
+    <p class="how">Each box is one block of the design, with what it is doing in this cycle. Red boxes and dashed lines are active now, grey ones are idle.</p></div>
+
+   <div class="two l">
+    <div class="card">
+     <h3>Systolic array 8 × 8 <small class="mute">weights ↓ from row 0 · pixels ← from column 7 · finished sums ↓ out of row 7</small></h3>
+     <div class="scroll"><canvas id="cArr" class="w" style="cursor:pointer;max-width:none"></canvas></div>
+     <div class="leg"><span><i style="background:#fff3bf;border:1px solid var(--mac)"></i>MAC this cycle</span><span><i style="background:var(--wr)"></i>first: sum restarts</span><span><i style="background:var(--acc)"></i>last: sum parked</span><span><i style="background:var(--rd)"></i>drain shift</span></div>
+     <p class="how">Each square is one processing element (PE) and builds one output pixel. Top: weight × pixel, brown for pixel chain A and purple for chain B. Middle: the running sum. Bottom: the last finished sum, waiting to leave. Click a PE to follow its arithmetic.</p>
+     <div id="calc"></div>
+    </div>
+    <div class="card"><h3>What happens this cycle</h3><ul id="ev"></ul></div>
+   </div>
+
+   <div class="two">
+    <div class="card"><h3>Image memory <small class="mute" id="imgSub"></small></h3><canvas id="cImg" class="px" width="768" height="768"></canvas>
+     <div class="leg"><span><i style="background:var(--b0)"></i>IMG0</span><span><i style="background:var(--b1)"></i>IMG1</span><span><i style="background:var(--b2)"></i>IMG2</span><span><i style="background:var(--b3)"></i>IMG3</span><span><i style="border:2px solid var(--wr)"></i>written now</span><span><i style="border:2px solid var(--mac)"></i>read now</span><span><i style="background:#f3e2c4"></i>empty</span></div>
+     <p class="how">The picture stored on the chip. The colour strip shows which of the 4 memories holds each row. Neighbouring rows sit in different memories, so the chip can read many rows in the same cycle.</p></div>
+    <div class="card"><h3>Output image <small class="mute" id="outSub"></small></h3><canvas id="cOut" class="px" width="768" height="768"></canvas>
+     <div class="leg"><label class="row" style="flex-direction:row">job <select id="outJob"></select></label><span><i style="background:#f3e2c4"></i>not sent yet</span><span><i style="background:linear-gradient(90deg,#000,#fff);width:34px"></i>sent: 0 to 255</span><span><i style="background:var(--acc)"></i>differs from gold</span></div>
+     <p class="how">The result, growing row by row as words leave the chip. Every pixel is compared with the gold model; a wrong one would be red.</p></div>
+   </div>
+
+   <div class="card" style="margin-top:14px"><h3>Auxiliary SRAM <small class="mute">kernel and output band buffers, one square per 32-bit word; pale = never written</small></h3><div class="mems" id="auxWrap"></div>
+    <p class="how">One area holds the kernel. The chip fills one output band while it sends the other, then they swap. An outlined square is read or written in this cycle.</p></div>
+   <div class="card" style="margin-top:14px"><h3>Waveform <small class="mute">48 cycles around the cursor; click to move</small></h3><canvas id="wave" class="w"></canvas>
+    <p class="how">One row per signal, and time runs to the right. Green lines are single bits, where high means 1. Blue boxes are numbers. The red column is the current cycle. A word moves only when valid and ready are both high.</p></div>
+   <div class="card" style="margin-top:14px"><h3>All recorded signals <small class="mute">sampled just before the rising edge; red = changed this cycle</small></h3>
+    <input id="sigFilter" placeholder="search signals" aria-label="search signals" style="width:min(320px,100%);margin-bottom:8px">
+    <div class="sigs scroll"><table id="sigs"></table></div></div>
+   <details class="card" style="margin-top:14px"><summary>This run as a kit test file (.in)</summary>
+    <p class="hint">Save as <code>tests/mine/t.in</code> and run it on the RTL with <code>vvp -n sim.vvp +test=tests/mine/t</code>: the cycles of every job are the same as here.</p>
+    <div class="row" style="margin-bottom:8px"><button id="copyIn">Copy</button><span id="copyMsg" class="hint"></span></div>
+    <textarea id="inText" readonly aria-label="test file"></textarea></details>
+  </div>
+ </div>
+</main>
+
+<!-- ============================================================ IMAGE LAB -->
+<section class="view band" id="v-image-lab">
+ <div class="wrap">
+  <div class="two" style="margin-top:0">
+   <div class="card" style="align-self:start">
+    <h3>Your picture <small class="mute" id="srcSub"></small></h3>
+    <button class="drop" id="choose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>Upload your picture</b><span>Click to choose one, drop it here, or paste it with Ctrl+V</span><span>JPG, PNG, WebP, GIF, BMP or AVIF. It stays in your browser.</span></button>
+    <input type="file" id="imgFile" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" hidden>
+    <p class="upmsg" id="upMsg" role="status"></p>
+    <div class="pick" id="pick"><canvas id="src" aria-label="your picture"></canvas></div>
+    <p class="hint" style="margin:8px 0 0">Click the picture to move the red square. It marks the part you will see inside the chip.</p>
+    <p class="hint" id="smallHint" style="margin:8px 0 0" hidden></p>
+    <div class="row" style="margin-top:10px"><label style="flex-direction:row;align-items:center;gap:8px">Size of the longer side <select id="lSize"><option value="480">480 px, quick</option><option value="800">800 px</option><option value="1200" selected>1200 px, sharp</option><option value="1600">1600 px, sharpest</option></select></label></div>
+   </div>
+   <div class="card">
+    <h3>Filter <small class="mute">previews on the middle of your picture</small></h3>
+    <div class="filters" id="filters"></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+   <div class="explain">
+    <div><h2 id="fName"></h2><dl id="fTxt"></dl></div>
+    <div class="kers" id="kers"></div>
+   </div>
+   <div class="runrow"><button class="go" id="lRun">Run on the chip</button><div class="bar"><i id="labBar"></i></div><span id="labMsg" class="hint" role="status"></span></div>
+  </div>
+
+  <div class="stage" id="stage" hidden>
+   <div class="card" id="resCard">
+    <h3>Result <small class="mute" id="resSub"></small></h3>
+    <div class="cmp"><div class="in"><canvas id="after" aria-label="filtered picture"></canvas><canvas id="before" aria-hidden="true"></canvas><span class="tag" id="tagB" style="left:10px">before</span><span class="tag" id="tagA" style="right:10px">after</span><div class="ln" id="cmpL"></div><input type="range" id="cmpR" min="0" max="1000" value="500" aria-label="compare before and after"></div></div>
+    <div class="row" id="resBtns" style="margin-top:10px"><button id="lSave">Save the result</button><button id="lReplay">Watch the chip again</button><button id="lOpen">Open this tile in the simulator</button><span class="hint" id="saveHint"></span></div>
+    <div class="figs" id="lFigs"></div>
+   </div>
+   <div class="card" id="theatre">
+    <h3>Inside the chip <small class="mute" id="tSub"></small></h3>
+    <canvas id="tArr" class="w"></canvas>
+    <p class="how">Each square is one PE. Yellow ones multiply in this cycle. Top: weight × pixel, middle: running sum, bottom: finished sum.</p>
+    <div class="tio">
+     <div><div class="hint">Input: the tile in the image memory</div><canvas id="tImg" class="px" width="512" height="512"></canvas></div>
+     <div><div class="hint" id="tOutSub">Output leaving the chip</div><canvas id="tOut" class="px" width="512" height="512"></canvas></div>
+    </div>
+    <div class="hint" style="margin-top:6px">Colour strip: the memory bank (1 of 4) that stores each row. Beige: not there yet.</div>
+    <div id="tNow" aria-hidden="true"></div>
+    <div class="row"><div class="bar"><i id="tBar"></i></div><button id="tSkip">Skip to the result</button></div>
+   </div>
+  </div>
+  <p class="hint" style="margin-top:14px;max-width:110ch">How a big picture fits a small chip: one job is at most 64 × 64 pixels, so the page cuts the picture into overlapping 64 × 64 tiles, one job per tile and colour channel, and joins the outputs. The gates of <b>every</b> job are simulated here, not a shortcut, and every pixel is compared with the gold model. The weights are unsigned 8-bit numbers, so filters that subtract (sharpen, edges, emboss) run as separate jobs and the page does the final subtraction, as the host processor would.</p>
+ </div>
+</section>
+
+<!-- ============================================================ HOW IT WORKS -->
+<section class="view band" id="v-how-it-works">
+ <div class="wrap learn">
+  <section style="padding-top:0">
+   <h2>What the chip computes</h2>
+   <p>One job: an N × N image of 8-bit pixels (N = 16 … 64) and a K × K kernel of 8-bit weights (K = 2 … 16). For every output pixel the chip adds up K² products and rescales the sum:</p>
+   <p class="mono eq">acc(r,c) = Σᵢ Σⱼ image(r+i, c+j) × kernel(i, j)
+out(r,c) = min( round(acc × M / 2ˢ), 255 )</p>
+   <p>The output is No × No with No = N − K + 1. Data arrives on a 32-bit valid/ready stream, 4 pixels per word: first ⌈K²/4⌉ kernel words, then ⌈N²/4⌉ image words. Results leave the same way, row by row. The largest sum is 256 × 255 × 255 = 16,646,400, so every accumulator has 24 bits.</p>
+  </section>
+  <section>
+   <h2>The path of one pixel</h2>
+   <div class="steps">
+    <div><b>Input side</b>Takes stream words, re-aligns each image row to a new SRAM word, writes the 4 image banks and the kernel into AUX.</div>
+    <div><b>Image banks</b>4 × 1 KB SRAM. Row y lives in bank (y + 2·⌊y/4⌋) mod 4, so the rows a tile reads together are in different banks.</div>
+    <div><b>Controller</b>Cuts the output into 8 × 8 tiles; for each kernel row of a tile it issues one stream (one step per cycle) on chain A or B.</div>
+    <div><b>Loader</b>Turns a stream into 8 skewed pixel lanes (lane r is r cycles late) plus one weight per cycle; reads SRAM words every 4 pixels.</div>
+    <div><b>8 × 8 array</b>64 identical PEs. Weights move down, pixels move left, each PE keeps the running sum of one output pixel.</div>
+    <div><b>Output stage</b>Finished sums drain down out of row 7; 4 quantisers apply M and s; results go into a band buffer in AUX.</div>
+    <div><b>Output side</b>Reads finished bands row by row and packs them back to back into 32-bit output words.</div>
+   </div>
+  </section>
+  <section>
+   <h2>Output-stationary systolic array</h2>
+   <p>PE(r, c) of a tile at origin (R0, C0) computes output pixel (R0 + r, C0 + c). Weight W[i][u] enters row 0 and travels down one row per cycle; the pixel of lane r enters PE(r, 7) and travels left one column per cycle. The skew of the lanes makes PE(r, c) meet W[i][u] together with pixel image(R0 + r + i, C0 + c + u), exactly the product it needs, so each PE does one MAC per cycle with no global wires.</p>
+   <p>At the tile's last MAC the sum is parked in the PE's <code>result</code> register. The drain shifts results down one row every 2 cycles while the next tile already accumulates, and row 7 hands 8 sums at a time to the output stage. In the simulator, blue bars under the PEs mark the drain.</p>
+  </section>
+  <section>
+   <h2>What the team changed to make it fast</h2>
+   <ul>
+    <li><b>Two pixel chains (A and B).</b> Kernel rows alternate between two pixel registers in every PE, so the next kernel row enters while the previous one is still travelling. A new stream starts every P = even(max(K, ⌈(K+7)/2⌉)) cycles instead of every K + 7: K = 16 takes 256 instead of 368 cycles per tile.</li>
+    <li><b>C1 per-row interlock.</b> A stream waits only for the image rows it reads, so the first tiles start while the image is still arriving.</li>
+    <li><b>C2 packed last band (pk).</b> When No mod 8 = 1 the last band is one output row; one tile computes it, with lane r reading 8r columns further. Try test c36 or c106.</li>
+    <li><b>C3 short last-column tiles.</b> In the last tile of a band only the real columns are streamed.</li>
+    <li><b>Clock gating (main design).</b> 85 integrated clock gates (sky130 <code>dlclkp</code>) give each register group a clock only in cycles where it loads: array rows, loader stages, SRAM ports, quantisers. Same cycles, much less switching. Test c101 freezes the input so the gated blocks sleep and wake.</li>
+    <li><b>Pipelining (main design).</b> Loader stages, SRAM capture registers and per-PE copies of control bits cut the clock to 10.49 ns for +5 cycles on the reference workload.</li>
+   </ul>
+  </section>
+  <section>
+   <h2>The overlapped version (bonus)</h2>
+   <p>The base design accepts a job only when idle. The overlapped version raises <code>ready</code> as soon as the input side has taken the previous job's last word, so job n+1 loads its kernel and image while job n still computes and sends:</p>
+   <ul>
+    <li><b>Two job slots.</b> Each job's N, K, M, s live in its own slot; tags (<code>in_tag</code>, <code>sched_tag</code>, <code>out_tag</code>) follow the job through the input side, scheduler, loader, quantisers and output side. Outputs leave in job order, one <code>done</code> per job.</li>
+    <li><b>Image row protection.</b> <code>row_floor</code> is the lowest image row the older job still reads; the new job may only overwrite rows below it.</li>
+    <li><b>Separate kernel memory.</b> AUX_KERNEL (1 KB) holds both jobs' kernels (words 0–63 and 64–127); AUX_OUT (2 KB) holds the band halves and the column stores.</li>
+    <li><b>cm tile.</b> When No mod 8 = 1 and there are at least 2 bands, the single leftover column of all bands can be computed by one transposed tile instead of one short tile per band. The tile walks down the image, so it is used only when the whole image is already stored when it is scheduled (in practice large kernels, e.g. K = 16); otherwise the plan falls back to short tiles. Try tests o1 and o2, or p6 (its K = 16 job).</li>
+   </ul>
+  </section>
+  <section>
+   <h2>Results of both designs</h2>
+   <p class="hint">Typical corner, from <code>docs/design.md</code> sections 7 and 9; reference workload = tests/public/p6 (N=64/K=3, then N=64/K=16).</p>
+   <div class="scroll"><table>
+    <tr><th></th><th class="n">Main design (p5n)</th><th class="n">Overlapped version</th></tr>
+    <tr><td>Clock period (period − setup slack)</td><td class="n">10.486 ns</td><td class="n">25.292 ns</td></tr>
+    <tr><td>Batch cycles</td><td class="n">13,296</td><td class="n">11,487</td></tr>
+    <tr><td>Time</td><td class="n"><b>0.1394 ms</b></td><td class="n">0.2905 ms</td></tr>
+    <tr><td>Area (cells + SRAM)</td><td class="n">1.812 mm²</td><td class="n">1.986 mm²</td></tr>
+    <tr><td>Power</td><td class="n">25.92 mW</td><td class="n">29.08 mW</td></tr>
+    <tr><td>Energy</td><td class="n"><b>3.61 µJ</b></td><td class="n">8.45 µJ</td></tr>
+    <tr><td>SRAM</td><td class="n">6 KB (4 × 1 KB + 2 KB)</td><td class="n">7 KB (+1 KB kernel)</td></tr>
+   </table></div>
+   <div style="margin-top:12px">
+    <div class="hbar"><span>Time, main</span><div class="t"><i style="width:48%;background:var(--acc)"></i></div><span class="mono">0.1394 ms</span></div>
+    <div class="hbar"><span>Time, overlapped</span><div class="t"><i style="width:100%;background:var(--rd)"></i></div><span class="mono">0.2905 ms</span></div>
+    <div class="hbar"><span>Cycles, main</span><div class="t"><i style="width:100%;background:var(--acc)"></i></div><span class="mono">13,296</span></div>
+    <div class="hbar"><span>Cycles, overlapped</span><div class="t"><i style="width:86.4%;background:var(--rd)"></i></div><span class="mono">11,487</span></div>
+   </div>
+   <p>Overlapping jobs saves 13.6 % of the cycles, but the main design's pipelining and clock gating give it a 2.4× faster clock, so it finishes first and uses less energy.</p>
+  </section>
+  <section>
+   <h2>How this page simulates the chip</h2>
+   <ul>
+    <li><b>Gate netlist.</b> <code>viewer/build_viewer.py</code> runs Yosys on <code>rtl/</code> and <code>rtl/overlapped/</code> (the submitted RTL): about 52,000 gates and 6,000–8,300 flip-flops per design. The page turns the gate list into WebAssembly and evaluates every gate in every cycle.</li>
+    <li><b>128 chips at once.</b> In the image lab every wire is a 128-bit SIMD value, one bit per simulated chip, so one pass over the gates runs 128 tiles. That is how a whole picture goes through the netlist in seconds.</li>
+    <li><b>Clock gates.</b> A flip-flop clocked through <code>ca_icg(clk, en)</code> gets <code>en</code> as a clock enable: exactly what the gate does (the latch holds <code>en</code> through the high phase).</li>
+    <li><b>SRAM.</b> The PDK model's timing: inputs registered on the rising edge, write and read at the falling edge, output held while the port is not clocked.</li>
+    <li><b>Testbench.</b> A twin of the kit testbench, including Verilog's <code>$random</code>, so stalls and start delays are the same: the cycles of every job equal Icarus on every test checked (public p1–p6 and team tests c01, c05, c07, c36, c101, c105, c106, on both designs). Cycle 1 is the first cycle after reset.</li>
+    <li><b>Checks.</b> Every output word against the gold model (the same rounding as <code>model/gold.py</code>), plus the testbench's interface checks.</li>
+   </ul>
+   <p class="hint">Rebuild after an RTL change: <code>python3 viewer/build_viewer.py</code>, then <code>node viewer/check_sim.js --lanes</code>.</p>
+  </section>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">CMPG307 VLSI course project · conv_accel on sky130A with LibreLane · simulated from the submitted RTL</div></footer>
+
+<!--EMBED-->
+</body>
+</html>
