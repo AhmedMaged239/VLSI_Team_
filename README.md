@@ -181,7 +181,7 @@ Click the picture to step through runs yourself.
 The chip viewer is one web page that simulates the main design or the overlapped version, gate by gate and
 cycle by cycle, from a netlist that Yosys makes from the submitted RTL (before placement and routing).
 
-- **Online:** [open the chip viewer](https://claude.ai/artifact/Qfoz6tHtDWH8p2y3Zx3Npn)
+- **Online:** [open the chip viewer](https://mohamedamir133.github.io/VLSI_2D_Convolution_Accelarator/)
 - **Offline:** download [`viewer/conv_accel_viewer.html`](viewer/conv_accel_viewer.html) (3.5 MB) and open it in a
   recent browser
 
